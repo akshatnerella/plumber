@@ -1,0 +1,20 @@
+{
+  "name": "@akshatnerella/plumber",
+  "version": "1.0.0",
+  "description": "Root cause first. A plumber fixes the pipe, not the floor. Forces genuinely simple solutions over patchwork code.",
+  "type": "module",
+  "main": ".opencode/plugins/plumber.mjs",
+  "files": [
+    ".opencode/plugins/",
+    "skills/",
+    "commands/"
+  ],
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "check": "node scripts/sync.mjs --check"
+  },
+  "homepage": "https://github.com/akshatnerella/plumber",
+  "repository": "github:akshatnerella/plumber",
+  "license": "MIT",
+  "keywords": ["opencode", "plugin", "simplicity", "root-cause", "refactoring"]
+}

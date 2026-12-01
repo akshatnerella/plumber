@@ -183,6 +183,10 @@ For Codex, Cursor, Windsurf, Cline, Kiro, Copilot, OpenCode, and more — see [I
 
 `/plumber ultra` for when the codebase has wronged you personally.
 
+## Contributing
+
+The rules live in [`skills/plumber/SKILL.md`](skills/plumber/SKILL.md) and the commands in [`commands/`](commands/). Every per-agent copy is generated from them: edit those, then run `node scripts/sync.mjs`. CI fails if a copy is out of sync.
+
 ---
 
 [MIT](LICENSE)
