@@ -1,6 +1,6 @@
 ---
 name: plumber-diagnose
-description: "Show explicit root cause diagnosis before writing any code."
+description: "Show explicit root cause diagnosis before acting"
 homepage: https://github.com/akshatnerella/plumber
 license: MIT
 ---

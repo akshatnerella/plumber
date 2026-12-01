@@ -1,6 +1,6 @@
 ---
 name: plumber-review
-description: "Review a diff for patchwork. Finds design flaws being covered, phantom error handling, complexity fighting complexity."
+description: "Review current code or diff for patchwork and complexity debt"
 homepage: https://github.com/akshatnerella/plumber
 license: MIT
 ---

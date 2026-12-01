@@ -1,6 +1,6 @@
 ---
 name: plumber-audit
-description: "Audit the whole repo for accumulated patches masking design flaws. Ranked by root cause impact."
+description: "Audit the whole repo for accumulated patches masking design flaws"
 homepage: https://github.com/akshatnerella/plumber
 license: MIT
 ---

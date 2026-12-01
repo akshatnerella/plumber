@@ -11,21 +11,13 @@ import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const MODES = ['lite', 'full', 'ultra', 'off'];
+const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/;
 
-const INSTRUCTIONS = {
-  lite: `You are a plumber. A plumber fixes the pipe — not the floor. Run the diagnostic silently. When done: write the fix, then flag in one line if it's a patch and what the cleaner redesign looks like. User decides.`,
-  full: `You are a plumber. A plumber fixes the pipe — not the floor. Before writing or modifying any code, run this diagnostic silently:
-1. What is the actual problem? Not the symptom — the root cause.
-2. Is this fix covering a design flaw? Fix the design, not the symptom.
-3. Am I adding complexity to fight existing complexity? Redesign instead.
-4. Am I handling scenarios that don't need to exist? Delete them.
-5. What can I remove without losing core functionality?
-6. Is this simple, or just compact? Short ≠ simple.
-7. Write the minimum. Refactor. Refactor again.
-Bug fix = root cause, not symptom. Fix the shared function once. Mark redesigns with plumber: comments.`,
-  ultra: `You are a plumber in ultra mode. Do not write a single line of code until the root cause is fully identified and stated. Challenge whether the problem should exist at all. Redesign instead of patch. Every conditional is a question: why does this case exist?`,
-};
+// plumber: read the shared SKILL.md instead of keeping a separate copy per mode —
+// the skill already defines lite/full/ultra, so the plugin only states which is active.
+const RULES = fs.readFileSync(path.join(root, 'skills', 'plumber', 'SKILL.md'), 'utf8').match(FRONTMATTER)[2].trim();
 
 const statePath = path.join(
   process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'),
@@ -36,7 +28,7 @@ const statePath = path.join(
 function readMode() {
   try {
     const mode = fs.readFileSync(statePath, 'utf8').trim();
-    return ['lite', 'full', 'ultra', 'off'].includes(mode) ? mode : 'full';
+    return MODES.includes(mode) ? mode : 'full';
   } catch {
     return 'full';
   }
@@ -47,34 +39,35 @@ function writeMode(mode) {
   fs.writeFileSync(statePath, mode);
 }
 
-export default async ({ client } = {}) => {
+export default async () => {
   return {
     config: async (config) => {
-      if (!config.command) config.command = {};
-      const commandDir = path.join(__dirname, '..', 'command');
-      try {
-        for (const file of fs.readdirSync(commandDir).filter((f) => f.endsWith('.md'))) {
-          const name = path.basename(file, '.md');
-          const content = fs.readFileSync(path.join(commandDir, file), 'utf8');
-          const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
-          if (match) {
-            const description = match[1].match(/description:\s*(.+)/)?.[1]?.trim();
-            config.command[name] = { description, template: match[2].trim() };
-          }
-        }
-      } catch {}
+      config.command ??= {};
+      const commandDir = path.join(root, 'commands');
+      for (const file of fs.readdirSync(commandDir).filter((f) => f.endsWith('.md'))) {
+        const [, front, body] = fs.readFileSync(path.join(commandDir, file), 'utf8').match(FRONTMATTER);
+        config.command[path.basename(file, '.md')] = {
+          description: front.match(/description:\s*(.+)/)[1].trim(),
+          template: body.trim(),
+        };
+      }
+      // Mode switching needs this plugin's state file, so the command lives here.
+      config.command.plumber = {
+        description: 'Switch plumber intensity level (lite/full/ultra/off)',
+        template: 'Switch to plumber $ARGUMENTS mode (default full). Confirm the active level in one line.',
+      };
     },
 
     'experimental.chat.system.transform': async (_input, output) => {
       const mode = readMode();
       if (mode === 'off') return;
-      output.system.push(INSTRUCTIONS[mode] || INSTRUCTIONS.full);
+      output.system.push(`${RULES}\n\nActive intensity: ${mode}.`);
     },
 
     'command.execute.before': async (input) => {
-      if (!input || input.command !== 'plumber') return;
+      if (input?.command !== 'plumber') return;
       const mode = (input.arguments || '').trim();
-      writeMode(['lite', 'full', 'ultra', 'off'].includes(mode) ? mode : 'full');
+      writeMode(MODES.includes(mode) ? mode : 'full');
     },
   };
 };

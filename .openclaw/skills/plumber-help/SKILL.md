@@ -1,6 +1,6 @@
 ---
 name: plumber-help
-description: "Quick reference for plumber's modes and commands. One-shot display."
+description: "Quick reference for plumber levels and commands"
 homepage: https://github.com/akshatnerella/plumber
 license: MIT
 ---
