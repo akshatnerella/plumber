@@ -26,14 +26,16 @@ Your AI agent doesn't fix bugs. It patches them. Conditionals on top of conditio
 
 | Task | LOC Δ | Conditions Δ | Token Δ |
 |------|:-----:|:------------:|:-------:|
-| Request handler | -18% | -25% | ~+1% |
-| Retry with backoff | — | — | ~+1% |
+| Request handler | -18% | -25% | +22%† |
+| Retry with backoff | — | — | -14%† |
 | Config loader | — | — | +1.1% |
 | Multi-format export | +27% | -25% | +1.2% |
 | Logging decorator | +30% | — | +1.2% |
-| **Average** | **+12%** | **-18%** | **~+1%** |
+| **Total** | **+12%** | **-18%** | **~+1.2%‡** |
 
-Plumber wrote **more lines** on average — not fewer. The real metric is conditions: **-18% fewer branches** across all tasks. Token cost is negligible (~1% overhead).
+† Tool-call anomalies distorted these runs. ‡ Average of the clean runs (03–05).
+
+Plumber wrote **more lines** overall, not fewer. Branches went from 17 to 14 (**-18%**), all of it in the request handler and export tasks; the other three tied. Token cost on the clean runs is about 1%. Each task was run once, so read these as case studies, not statistics.
 
 The biggest wins aren't in the table: sentinel variables eliminated, catch-all exceptions replaced with specific ones, hardcoded lists replaced with formulas, booleans parsed safely. See [benchmarks/](benchmarks/) for full case studies.
 
