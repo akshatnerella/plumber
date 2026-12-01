@@ -8,8 +8,7 @@
       "name": "plumber",
       "source": {
         "source": "url",
-        "url": "https://github.com/akshatnerella/plumber.git",
-        "ref": "main"
+        "url": "https://github.com/akshatnerella/plumber.git"
       },
       "policy": {
         "installation": "AVAILABLE",

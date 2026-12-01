@@ -6,6 +6,15 @@
     "name": "Akshat Nerella",
     "url": "https://github.com/akshatnerella"
   },
+  "homepage": "https://github.com/akshatnerella/plumber",
+  "repository": "https://github.com/akshatnerella/plumber",
+  "license": "MIT",
+  "keywords": [
+    "simplicity",
+    "root-cause",
+    "refactoring",
+    "productivity"
+  ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Plumber",
@@ -13,7 +22,9 @@
     "longDescription": "Forces genuine simplicity over patchwork. Before writing code: diagnose the root cause, strip what doesn't need to exist, redesign instead of patch.",
     "developerName": "Akshat Nerella",
     "category": "Productivity",
-    "capabilities": ["Instructions"],
+    "capabilities": [
+      "Instructions"
+    ],
     "defaultPrompt": [
       "Use Plumber mode for this task.",
       "Review this diff for patchwork.",
