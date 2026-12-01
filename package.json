@@ -1,6 +1,6 @@
 {
   "name": "@akshatnerella/plumber",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Root cause first. A plumber fixes the pipe, not the floor. Forces genuinely simple solutions over patchwork code.",
   "type": "module",
   "main": ".opencode/plugins/plumber.mjs",
