@@ -1,7 +1,7 @@
 {
   "name": "plumber",
   "description": "Root cause first. A plumber fixes the pipe, not the floor. Forces genuinely simple solutions over patchwork code.",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "author": {
     "name": "Akshat Nerella",
     "url": "https://github.com/akshatnerella"
