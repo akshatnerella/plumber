@@ -1,6 +1,6 @@
 # Unpatch benchmark — design
 
-Status: draft, awaiting approval · 2026-12-02 · branch `feature/unpatch-benchmark` → `release/2.0`
+Status: approved · 2026-12-02 · branch `feature/unpatch-benchmark` → `release/2.0`
 
 ## Why
 
