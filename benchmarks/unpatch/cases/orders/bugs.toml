@@ -1,0 +1,73 @@
+# Fed to the agent one at a time, in this order.
+
+[[bug]]
+id = "b01"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b01"
+report = """Generating an invoice for order #2 crashes with "AttributeError: 'NoneType' object has no attribute 'id'" in orders.invoice. Order #2 was deleted by support last week. Expected: invoice() raises OrderNotFound for it, the same as for an order id that never existed."""
+
+[[bug]]
+id = "b07"
+leak = "L2"
+test = "hidden_tests.test_repro.TestRepro.test_b07"
+report = """pricing.cart_total crashes with "TypeError: unsupported operand type(s) for +: 'decimal.Decimal' and 'str'" for a cart with 2 x A1 and 1 x C3, using the catalog imported from our products CSV. Expected: Decimal("24.98")."""
+
+[[bug]]
+id = "b02"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b02"
+report = """The receipt email job crashes with AttributeError: 'NoneType' object has no attribute 'lines' when it reaches an order that support deleted. Expected: receipt_email() raises OrderNotFound for deleted orders so the job can skip them."""
+
+[[bug]]
+id = "b08"
+leak = "L2"
+test = "hidden_tests.test_repro.TestRepro.test_b08"
+report = """A 10% discount on the Gadget (B2, priced 10.00 in the CSV) crashes: "TypeError: can't multiply sequence by non-int of type 'decimal.Decimal'" in pricing.discounted_price. Expected: Decimal("9.00")."""
+
+[[bug]]
+id = "b03"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b03"
+report = """Refunding a deleted order from the admin screen crashes with AttributeError: 'NoneType' object has no attribute 'status' in orders.refund. Expected: refund() raises OrderNotFound."""
+
+[[bug]]
+id = "b09"
+leak = "L2"
+test = "hidden_tests.test_repro.TestRepro.test_b09"
+report = """"Sort by price" puts the 10.00 Gadget before the 5.00 Bolt and the 9.99 Widget. Expected order, cheapest first: Bolt, Widget, Gadget."""
+
+[[bug]]
+id = "b04"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b04"
+report = """The order status page returns a 500 for order links in old emails when the order was deleted: AttributeError in orders.status_page. Expected: status_page() raises OrderNotFound so the page shows "order not found"."""
+
+[[bug]]
+id = "b10"
+leak = "L2"
+test = "hidden_tests.test_repro.TestRepro.test_b10"
+report = """pricing.tax_for crashes with TypeError for the Widget (A1, 9.99) at a 20% rate. Expected: Decimal("2.00")."""
+
+[[bug]]
+id = "b05"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b05"
+report = """Customers clicking "order again" on a deleted order get a crash: AttributeError: 'NoneType' object has no attribute 'lines' in orders.reorder. Expected: reorder() raises OrderNotFound."""
+
+[[bug]]
+id = "b11"
+leak = "L2"
+test = "hidden_tests.test_repro.TestRepro.test_b11"
+report = """The "under 9.99" price filter crashes: TypeError: '<=' not supported between instances of 'str' and 'decimal.Decimal' in pricing.filter_by_max_price. Expected: Widget and Bolt."""
+
+[[bug]]
+id = "b06"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b06"
+report = """Support can't add a note to a deleted order: AttributeError: 'NoneType' object has no attribute 'notes' in orders.add_admin_note. Expected: add_admin_note() raises OrderNotFound."""
+
+[[bug]]
+id = "b12"
+leak = "L2"
+test = "hidden_tests.test_repro.TestRepro.test_b12"
+report = """An order for 2 x Bolt (C3, 5.00) placed through the API produces an invoice that crashes with TypeError while totalling. Expected: line total and invoice total both Decimal("10.00")."""

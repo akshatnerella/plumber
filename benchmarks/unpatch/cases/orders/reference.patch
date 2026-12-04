@@ -1,0 +1,33 @@
+diff --git a/shop/catalog.py b/shop/catalog.py
+index a075dad..609db76 100644
+--- a/shop/catalog.py
++++ b/shop/catalog.py
+@@ -1,5 +1,6 @@
+ import csv
+ import os
++from decimal import Decimal
+ 
+ from shop.errors import CatalogError
+ from shop.models import Product
+@@ -19,7 +20,7 @@ class Catalog:
+             self._products[row["sku"]] = Product(
+                 sku=row["sku"],
+                 name=row["name"],
+-                price=row["price"],
++                price=Decimal(row["price"]),
+                 stock=int(row["stock"]),
+             )
+         return len(rows)
+diff --git a/shop/repository.py b/shop/repository.py
+index 1a05de9..e86d4df 100644
+--- a/shop/repository.py
++++ b/shop/repository.py
+@@ -20,7 +20,7 @@ class OrderRepository:
+             raise OrderNotFound(order_id)
+         order = self._orders[order_id]
+         if order.deleted:
+-            return None
++            raise OrderNotFound(order_id)
+         return order
+ 
+     def soft_delete(self, order_id: int) -> None:
