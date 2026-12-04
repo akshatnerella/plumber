@@ -1,4 +1,3 @@
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -8,15 +7,11 @@ from pathlib import Path
 from harness.case import load_case
 from harness.hidden import all_test_ids, check_case, run_hidden
 from harness.repo import init_from_seed
+from tests.helpers import copy_tiny
 
 HERE = Path(__file__).parent
 FIX = HERE / "fixtures"
 
-
-def copy_tiny():
-    tmp = Path(tempfile.mkdtemp())
-    shutil.copytree(FIX / "tiny", tmp / "tiny")
-    return tmp / "tiny"
 
 
 class TestHidden(unittest.TestCase):

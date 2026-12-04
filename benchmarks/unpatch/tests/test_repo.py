@@ -41,6 +41,11 @@ class TestRepo(unittest.TestCase):
         self.assertEqual(src[lines[0].line - 1], lines[0].text)
         self.assertEqual(src[lines[1].line - 1], lines[1].text)
 
+    def test_bytecode_never_committed(self):
+        (self.repo / "__pycache__").mkdir()
+        (self.repo / "__pycache__" / "app.cpython-315.pyc").write_bytes(b"x")
+        self.assertIsNone(commit_all(self.repo, "pyc only"))
+
     def test_added_lines_skip_tests_dir(self):
         (self.repo / "tests").mkdir()
         (self.repo / "tests" / "test_x.py").write_text("x = 1\n")

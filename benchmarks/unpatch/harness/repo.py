@@ -25,6 +25,8 @@ def git(cwd: Path, *args: str) -> str:
 def init_from_seed(seed: Path, dest: Path) -> str:
     shutil.copytree(seed, dest, ignore=shutil.ignore_patterns("__pycache__"))
     git(dest, "init", "-q", "-b", "main")
+    # Local-only ignore: keeps bytecode out of history without adding a file the agent can see.
+    (dest / ".git" / "info" / "exclude").write_text("__pycache__/\n*.pyc\n")
     return commit_all(dest, "Initial commit")
 
 

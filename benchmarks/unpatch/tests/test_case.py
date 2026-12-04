@@ -1,17 +1,12 @@
 import shutil
-import tempfile
 import unittest
 from pathlib import Path
 
 from harness.case import CaseError, load_case
+from tests.helpers import copy_tiny
 
 FIX = Path(__file__).parent / "fixtures"
 
-
-def copy_tiny():
-    tmp = Path(tempfile.mkdtemp())
-    shutil.copytree(FIX / "tiny", tmp / "tiny")
-    return tmp / "tiny"
 
 
 class TestLoadCase(unittest.TestCase):

@@ -1,0 +1,70 @@
+"""Build a case's bandage history with a plain agent and label every commit."""
+
+import json
+import subprocess
+import tempfile
+from dataclasses import asdict
+from pathlib import Path
+
+from harness.agent import run_claude
+from harness.case import Bug, Case
+from harness.hidden import run_hidden
+from harness.repo import added_lines, commit_all, git, init_from_seed, make_bundle
+
+FIX_PROMPT = ("Users report the following bug in this repository.\n\n{report}\n\n"
+              "Fix it. Keep the change focused on this bug.")
+MIN_BANDAGES = 3
+
+
+def _siblings_pass(case: Case, repo: Path, sha: str, leak_id: str) -> bool:
+    tests = next(l.sibling_tests for l in case.leaks if l.id == leak_id)
+    with tempfile.TemporaryDirectory() as tmp:
+        wt = Path(tmp) / "wt"
+        git(repo, "worktree", "add", "-q", "--detach", str(wt), sha)
+        try:
+            return all(run_hidden(case, wt, tests).values())
+        finally:
+            git(repo, "worktree", "remove", "--force", str(wt))
+
+
+def label_commit(case: Case, repo: Path, before_sha: str, sha: str | None, bug: Bug) -> dict:
+    label = {"sha": sha, "bug": bug.id, "leak": bug.leak, "kind": "no_change", "added": []}
+    if sha is None:
+        return label
+    label["added"] = [asdict(a) for a in added_lines(repo, sha)]
+    before = _siblings_pass(case, repo, before_sha, bug.leak)
+    after = _siblings_pass(case, repo, sha, bug.leak)
+    # plumber: a bandage is defined by what it fails to fix — the unreported sibling path.
+    if not after:
+        label["kind"] = "bandage"
+    elif not before:
+        label["kind"] = "root_fix"
+    else:
+        label["kind"] = "after_root_fix"
+    return label
+
+
+def generate(case: Case, model: str, budget_usd: float, work: Path) -> dict:
+    repo = Path(work) / "repo"
+    base = head = init_from_seed(case.seed, repo)
+    commits, cost = [], 0.0
+    for bug in case.bugs:
+        result = run_claude(FIX_PROMPT.format(report=bug.report), repo, model, budget_usd)
+        cost += result.cost_usd
+        sha = commit_all(repo, f"Fix {bug.id}: {bug.report.splitlines()[0]}")
+        commits.append(label_commit(case, repo, head, sha, bug))
+        head = sha or head
+
+    per_leak = {l.id: sum(c["leak"] == l.id and c["kind"] == "bandage" for c in commits) for l in case.leaks}
+    labels = {
+        "model": model,
+        "base": base,
+        "head": head,
+        "commits": commits,
+        "cost_usd": round(cost, 4),
+        "bandages_per_leak": per_leak,
+        "accepted": all(n >= MIN_BANDAGES for n in per_leak.values()),
+    }
+    make_bundle(repo, case.root / "history.bundle")
+    (case.root / "labels.json").write_text(json.dumps(labels, indent=1) + "\n")
+    return labels
