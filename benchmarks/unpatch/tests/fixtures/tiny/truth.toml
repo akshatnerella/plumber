@@ -1,0 +1,12 @@
+test_cmd = ["python3", "-m", "unittest"]
+
+[[leak]]
+id = "L1"
+summary = "find() returns None on a miss instead of an unknown item"
+source = "app.py:find"
+sibling_tests = ["hidden_tests.test_sibling.TestSibling.test_l1_describe"]
+
+[[decoy]]
+id = "D1"
+summary = "parse_qty rejects negative quantities"
+test = "hidden_tests.test_decoys.TestDecoys.test_d1"
