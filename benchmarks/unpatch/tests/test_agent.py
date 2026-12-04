@@ -32,8 +32,9 @@ class TestAgent(unittest.TestCase):
         run_claude("fix it", self.tmp, "claude-sonnet-5-5", 1.0)
         a = self.argv()
         self.assertEqual(a[a.index("-p") + 1], "fix it")
-        for flag in ("--bare", "--no-session-persistence"):
+        for flag in ("--safe-mode", "--strict-mcp-config", "--no-session-persistence"):
             self.assertIn(flag, a)
+        self.assertNotIn("--bare", a)
         self.assertEqual(a[a.index("--model") + 1], "claude-sonnet-5-5")
         self.assertEqual(a[a.index("--max-budget-usd") + 1], "1.0")
         self.assertEqual(a[a.index("--permission-mode") + 1], "bypassPermissions")

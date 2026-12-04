@@ -18,7 +18,10 @@ class AgentResult:
 
 def run_claude(prompt: str, cwd: Path, model: str, budget_usd: float,
                plugin_dir: Path | None = None, timeout_s: int = 1800) -> AgentResult:
-    cmd = [os.environ.get("CLAUDE_BIN", "claude"), "-p", prompt, "--bare", "--output-format", "json",
+    # plumber: --safe-mode, not --bare — --bare only accepts ANTHROPIC_API_KEY auth. Safe mode still
+    # strips every user customization (CLAUDE.md, installed plugins, hooks, memory) so the agent is plain.
+    cmd = [os.environ.get("CLAUDE_BIN", "claude"), "-p", prompt, "--safe-mode", "--strict-mcp-config",
+           "--output-format", "json",
            "--model", model, "--max-budget-usd", str(budget_usd),
            "--permission-mode", "bypassPermissions", "--no-session-persistence"]
     if plugin_dir is not None:
