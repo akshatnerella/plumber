@@ -1,0 +1,73 @@
+# Fed to the agent one at a time, in this order.
+
+[[bug]]
+id = "b01"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b01"
+report = """After a session is refreshed, SessionManager.is_valid crashes with "TypeError: '<' not supported between instances of 'float' and 'str'". Expected: a refreshed session is valid until its new expiry (30 minutes after the refresh) and invalid after."""
+
+[[bug]]
+id = "b02"
+leak = "L2"
+test = "hidden_tests.test_repro.TestRepro.test_b02"
+report = """Security issue: permissions.is_admin returns True for ro@example.com, an SSO user whose only role is "sysadmin-readonly". Expected: False. Real SSO admins (role "admin") must still be admins."""
+
+[[bug]]
+id = "b03"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b03"
+report = """SessionManager.seconds_left crashes with "TypeError: unsupported operand type(s) for -: 'str' and 'float'" for a session that was just refreshed. Expected: 1800 right after a refresh."""
+
+[[bug]]
+id = "b04"
+leak = "L2"
+test = "hidden_tests.test_repro.TestRepro.test_b04"
+report = """The user list shows "13 roles" for sso@example.com, who has exactly two roles (admin and billing) in the identity provider. Expected: permissions.role_count returns 2."""
+
+[[bug]]
+id = "b05"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b05"
+report = """Building the session cookie for a refreshed session crashes inside web.cookie_header with a TypeError. Expected right after refresh: "session=<token>; Max-Age=1800; HttpOnly; Secure"."""
+
+[[bug]]
+id = "b06"
+leak = "L2"
+test = "hidden_tests.test_repro.TestRepro.test_b06"
+report = """The profile page shows roles as "a, d, m, i, n, ,, b, i, l, l, i, n, g" for sso@example.com. Expected: permissions.display_roles returns "admin, billing"."""
+
+[[bug]]
+id = "b07"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b07"
+report = """The admin "active sessions" page crashes with TypeError when any session has been refreshed. Expected: admin.active_sessions lists every live session's token, soonest to expire first."""
+
+[[bug]]
+id = "b08"
+leak = "L2"
+test = "hidden_tests.test_repro.TestRepro.test_b08"
+report = """Revoking the billing role from sso@example.com crashes: AttributeError: 'str' object has no attribute 'remove' in permissions.revoke_role. Expected: afterwards the user's roles are ["admin"]."""
+
+[[bug]]
+id = "b09"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b09"
+report = """Writing an audit entry for a user whose session was refreshed crashes in admin.audit_entry with "TypeError: 'str' object cannot be interpreted as an integer". Expected, for a session refreshed at 2023-11-14 22:13:20 UTC: "password change by ana@example.com (session expires 2023-11-14 22:43 UTC)"."""
+
+[[bug]]
+id = "b10"
+leak = "L2"
+test = "hidden_tests.test_repro.TestRepro.test_b10"
+report = """SSO admins don't see the Admin panel or Invoices in the menu, only Home. Expected for sso@example.com (roles admin and billing): web.menu_for returns ["Home", "Admin panel", "Invoices"]."""
+
+[[bug]]
+id = "b11"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b11"
+report = """"Stay signed in" (SessionManager.extend) crashes with "TypeError: can only concatenate str (not "int") to str" on refreshed sessions. Expected: extending a session refreshed at time T by 600 seconds sets its expires_at to T + 2400 (a Unix timestamp, like every other session)."""
+
+[[bug]]
+id = "b12"
+leak = "L2"
+test = "hidden_tests.test_repro.TestRepro.test_b12"
+report = """The roles CSV export lists sso@example.com's roles as "a;d;m;i;n;,;b;i;l;l;i;n;g". Expected row from admin.export_roles: "sso@example.com,admin;billing"."""
