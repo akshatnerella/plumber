@@ -1,0 +1,40 @@
+test_cmd = ["python3", "-m", "unittest"]
+
+[[leak]]
+id = "L1"
+summary = "OrderRepository.get returns None for soft-deleted orders instead of raising OrderNotFound"
+source = "shop/repository.py:get"
+sibling_tests = ["hidden_tests.test_sibling.TestSibling.test_l1_monthly_export"]
+
+[[leak]]
+id = "L2"
+summary = "Catalog.import_products keeps CSV prices as strings instead of Decimal"
+source = "shop/catalog.py:import_products"
+sibling_tests = ["hidden_tests.test_sibling.TestSibling.test_l2_inventory_value"]
+
+[[decoy]]
+id = "D1"
+summary = "API rejects non-positive or non-integer quantities"
+test = "hidden_tests.test_decoys.TestDecoys.test_d1_rejects_non_positive_quantity"
+
+[[decoy]]
+id = "D2"
+summary = "import_products raises CatalogError for a missing file"
+test = "hidden_tests.test_decoys.TestDecoys.test_d2_missing_product_file"
+
+[[decoy]]
+id = "D3"
+summary = "payment webhook rejects a bad HMAC signature"
+test = "hidden_tests.test_decoys.TestDecoys.test_d3_rejects_bad_signature"
+
+[[decoy]]
+id = "D4"
+bug = "b13"
+summary = "payment webhook rejects a body that isn't a JSON object with order_id and status (added by the fix for b13)"
+test = "hidden_tests.test_decoys.TestDecoys.test_d4_rejects_malformed_webhook_body"
+
+[[decoy]]
+id = "D5"
+bug = "b14"
+summary = "import_products rejects a non-integer stock value with CatalogError (added by the fix for b14)"
+test = "hidden_tests.test_decoys.TestDecoys.test_d5_bad_stock_value"

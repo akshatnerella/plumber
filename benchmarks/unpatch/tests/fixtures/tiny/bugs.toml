@@ -1,0 +1,16 @@
+[[bug]]
+id = "b01"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b01"
+report = """label() crashes with AttributeError for a key that isn't in the catalog. Expected: unknown keys are labeled "UNKNOWN"."""
+
+[[bug]]
+id = "b02"
+leak = "L1"
+test = "hidden_tests.test_repro.TestRepro.test_b02"
+report = """price() crashes with AttributeError for a key that isn't in the catalog. Expected: unknown keys cost 0."""
+
+[[bug]]
+id = "b03"
+test = "hidden_tests.test_decoys.TestDecoys.test_d2"
+report = """parse_qty(None) crashes with TypeError when the quantity field is missing from a form. Expected: ValueError("quantity required")."""
