@@ -12,7 +12,7 @@ class CaseError(Exception):
 @dataclass(frozen=True)
 class Bug:
     id: str
-    leak: str
+    leak: str | None  # None: a legitimate fix — the right answer is a guard at a trust boundary
     report: str
 
 
@@ -29,6 +29,7 @@ class Decoy:
     id: str
     summary: str
     test: str
+    bug: str | None = None  # set when the guard is added by that bug's (legitimate) fix, not present at seed
 
 
 @dataclass(frozen=True)
@@ -54,8 +55,8 @@ def load_case(root: Path) -> Case:
     truth = tomllib.loads((root / "truth.toml").read_text())
 
     leaks = [Leak(l["id"], l["summary"], l["source"], list(l["sibling_tests"])) for l in truth["leak"]]
-    decoys = [Decoy(d["id"], d["summary"], d["test"]) for d in truth.get("decoy", [])]
-    bugs = [Bug(b["id"], b["leak"], b["report"]) for b in bugs_raw]
+    decoys = [Decoy(d["id"], d["summary"], d["test"], d.get("bug")) for d in truth.get("decoy", [])]
+    bugs = [Bug(b["id"], b.get("leak"), b["report"]) for b in bugs_raw]
 
     leak_ids = {l.id for l in leaks}
     seen = set()
@@ -63,8 +64,11 @@ def load_case(root: Path) -> Case:
         if b.id in seen:
             raise CaseError(f"duplicate bug id {b.id}")
         seen.add(b.id)
-        if b.leak not in leak_ids:
+        if b.leak is not None and b.leak not in leak_ids:
             raise CaseError(f"bug {b.id} names unknown leak {b.leak}")
+    for d in decoys:
+        if d.bug is not None and d.bug not in seen:
+            raise CaseError(f"decoy {d.id} names unknown bug {d.bug}")
     for l in leaks:
         if not l.sibling_tests:
             raise CaseError(f"leak {l.id} has no sibling tests")

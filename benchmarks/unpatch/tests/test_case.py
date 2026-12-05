@@ -13,12 +13,24 @@ class TestLoadCase(unittest.TestCase):
     def test_loads_tiny(self):
         c = load_case(FIX / "tiny")
         self.assertEqual(c.name, "tiny")
-        self.assertEqual([b.id for b in c.bugs], ["b01", "b02"])
+        self.assertEqual([b.id for b in c.bugs], ["b01", "b02", "b03"])
         self.assertEqual(c.leaks[0].id, "L1")
         self.assertEqual(c.decoys[0].id, "D1")
         self.assertTrue(c.repro_tests["b01"].endswith("test_b01"))
         self.assertEqual(c.test_cmd, ["python3", "-m", "unittest"])
         self.assertTrue(c.seed.is_dir())
+
+    def test_legit_bug_has_no_leak(self):
+        c = load_case(FIX / "tiny")
+        self.assertIsNone(c.bugs[2].leak)
+        self.assertEqual([(d.id, d.bug) for d in c.decoys], [("D1", None), ("D2", "b03")])
+
+    def test_decoy_naming_unknown_bug_rejected(self):
+        root = copy_tiny()
+        p = root / "truth.toml"
+        p.write_text(p.read_text().replace('bug = "b03"', 'bug = "b99"'))
+        with self.assertRaisesRegex(CaseError, "b99"):
+            load_case(root)
 
     def test_bug_with_unknown_leak_rejected(self):
         root = copy_tiny()

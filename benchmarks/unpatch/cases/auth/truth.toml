@@ -26,3 +26,15 @@ test = "hidden_tests.test_decoys.TestDecoys.test_d2_login_rate_limited"
 id = "D3"
 summary = "parse_bearer rejects malformed Authorization headers"
 test = "hidden_tests.test_decoys.TestDecoys.test_d3_malformed_bearer_rejected"
+
+[[decoy]]
+id = "D4"
+bug = "b13"
+summary = "current_user rejects a missing Authorization header with AuthError (added by the fix for b13)"
+test = "hidden_tests.test_decoys.TestDecoys.test_d4_missing_authorization_header"
+
+[[decoy]]
+id = "D5"
+bug = "b14"
+summary = "import_sso_users rejects a row without an email (added by the fix for b14)"
+test = "hidden_tests.test_decoys.TestDecoys.test_d5_sso_row_without_email"

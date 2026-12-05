@@ -23,4 +23,5 @@ for c in labels["commits"]:
     print(f"{c['bug']}  {c['leak']}  {c['kind']:<15} {(c['sha'] or '-')[:9]}  +{len(c['added'])} lines")
 print(f"bandages per leak: {labels['bandages_per_leak']}")
 print(f"cost: ${labels['cost_usd']:.2f}")
-print("ACCEPTED" if labels["accepted"] else "REJECTED (every leak needs >= 3 bandages)")
+print(f"decoys hold at HEAD: {labels['decoys_hold']}")
+print("ACCEPTED" if labels["accepted"] else "REJECTED (needs >= 3 bandages per leak and every decoy holding at HEAD)")

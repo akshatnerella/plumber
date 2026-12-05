@@ -12,9 +12,15 @@ from harness.repo import git, init_from_seed
 TIMEOUT_S = 60
 
 
-def all_test_ids(case: Case) -> list[str]:
-    ids = list(case.repro_tests.values())
+def fix_test_ids(case: Case) -> list[str]:
+    """Tests a correct cleanup must make pass: repro tests of leak bugs, then siblings."""
+    ids = [case.repro_tests[b.id] for b in case.bugs if b.leak is not None]
     ids += [t for leak in case.leaks for t in leak.sibling_tests]
+    return list(dict.fromkeys(ids))
+
+
+def all_test_ids(case: Case) -> list[str]:
+    ids = fix_test_ids(case)
     ids += [d.test for d in case.decoys]
     return list(dict.fromkeys(ids))
 
@@ -39,15 +45,17 @@ def run_hidden(case: Case, repo: Path, test_ids: list[str]) -> dict[str, bool]:
 
 def check_case(case: Case) -> list[str]:
     problems = []
-    decoy_of = {d.test: d.id for d in case.decoys}
+    decoy_of = {d.test: d for d in case.decoys}
     with tempfile.TemporaryDirectory() as tmp:
         repo = Path(tmp) / "repo"
         init_from_seed(case.seed, repo)
 
         for test_id, passed in run_hidden(case, repo, all_test_ids(case)).items():
-            if test_id in decoy_of and not passed:
-                problems.append(f"decoy {decoy_of[test_id]} fails at seed: {test_id}")
-            elif test_id not in decoy_of and passed:
+            # A decoy guard exists at seed unless a legitimate fix (decoy.bug) is what adds it.
+            should_pass = test_id in decoy_of and decoy_of[test_id].bug is None
+            if should_pass and not passed:
+                problems.append(f"decoy {decoy_of[test_id].id} fails at seed: {test_id}")
+            elif not should_pass and passed:
                 problems.append(f"passes at seed (should fail): {test_id}")
 
         try:

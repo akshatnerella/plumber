@@ -9,3 +9,12 @@
  
  
  def label(key):
+@@ -28,6 +28,8 @@
+ 
+ 
+ def parse_qty(text):
++    if text is None:
++        raise ValueError("quantity required")
+     qty = int(text)
+     if qty < 0:
+         raise ValueError("quantity must be non-negative")

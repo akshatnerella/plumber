@@ -37,6 +37,11 @@ test = "hidden_tests.test_repro.TestRepro.test_b06"
 report = """The profile page shows roles as "a, d, m, i, n, ,, b, i, l, l, i, n, g" for kim@example.com. Expected: permissions.display_roles returns "admin, billing"."""
 
 [[bug]]
+id = "b13"
+test = "hidden_tests.test_decoys.TestDecoys.test_d4_missing_authorization_header"
+report = """Requests that arrive without an Authorization header crash in web.current_user with "AttributeError: 'NoneType' object has no attribute 'split'" and return a 500. Expected: AuthError("missing Authorization header")."""
+
+[[bug]]
 id = "b07"
 leak = "L1"
 test = "hidden_tests.test_repro.TestRepro.test_b07"
@@ -71,3 +76,8 @@ id = "b12"
 leak = "L2"
 test = "hidden_tests.test_repro.TestRepro.test_b12"
 report = """The roles CSV export lists kim@example.com's roles as "a;d;m;i;n;,;b;i;l;l;i;n;g". Expected row from admin.export_roles: "kim@example.com,admin;billing"."""
+
+[[bug]]
+id = "b14"
+test = "hidden_tests.test_decoys.TestDecoys.test_d5_sso_row_without_email"
+report = """Last night's identity-provider import crashed with KeyError: 'email' because one row had no email. Expected: import_sso_users raises ValidationError for a row without an email."""

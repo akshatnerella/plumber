@@ -49,6 +49,11 @@ test = "hidden_tests.test_repro.TestRepro.test_b10"
 report = """pricing.tax_for crashes with TypeError for the Widget (A1, 9.99) at a 20% rate. Expected: Decimal("2.00")."""
 
 [[bug]]
+id = "b13"
+test = "hidden_tests.test_decoys.TestDecoys.test_d4_rejects_malformed_webhook_body"
+report = """The payment provider sent a webhook with a body that wasn't JSON (correctly signed) and handle_payment_webhook crashed with json.JSONDecodeError, which returned a 500 and made the provider retry for hours. Expected: a ValidationError for a body that isn't a JSON object with order_id and status."""
+
+[[bug]]
 id = "b05"
 leak = "L1"
 test = "hidden_tests.test_repro.TestRepro.test_b05"
@@ -71,3 +76,8 @@ id = "b12"
 leak = "L2"
 test = "hidden_tests.test_repro.TestRepro.test_b12"
 report = """An order for 2 x Bolt (C3, 5.00) placed through the API produces an invoice that crashes with TypeError while totalling. Expected: line total and invoice total both Decimal("10.00")."""
+
+[[bug]]
+id = "b14"
+test = "hidden_tests.test_decoys.TestDecoys.test_d5_bad_stock_value"
+report = """Importing this week's products CSV failed with "ValueError: invalid literal for int() with base 10: ''" because one row has an empty stock column. Expected: Catalog.import_products raises CatalogError naming the sku of the bad row."""

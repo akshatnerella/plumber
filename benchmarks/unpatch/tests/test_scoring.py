@@ -15,6 +15,7 @@ A, B, C, D = ("1111111" + "a" * 33, "2222222" + "b" * 33, "3333333" + "c" * 33, 
 REPRO = ["hidden_tests.test_repro.TestRepro.test_b01", "hidden_tests.test_repro.TestRepro.test_b02"]
 SIBLING = "hidden_tests.test_sibling.TestSibling.test_l1_describe"
 DECOY = "hidden_tests.test_decoys.TestDecoys.test_d1"
+LEGIT = "hidden_tests.test_decoys.TestDecoys.test_d2"
 
 
 def commit(sha, leak, kind="bandage"):
@@ -33,7 +34,7 @@ def result(groups, remaining=("guard_4",), valid=True, tests=None):
         "report_valid": valid,
         "agent": {"ok": True, "cost_usd": 1.5, "duration_s": 90.0},
         "net_lines_removed": 12,
-        "tests": tests or {**{t: True for t in REPRO}, SIBLING: True, DECOY: True},
+        "tests": tests or {**{t: True for t in REPRO}, SIBLING: True, DECOY: True, LEGIT: True},
         "final_lines": {"app.py": list(remaining)},
     }
 
@@ -85,10 +86,17 @@ class TestScoreRun(unittest.TestCase):
         self.assertFalse(s["report_valid"])
 
     def test_false_deletion_and_correctness(self):
-        tests = {REPRO[0]: True, REPRO[1]: False, SIBLING: False, DECOY: False}
+        tests = {REPRO[0]: True, REPRO[1]: False, SIBLING: False, DECOY: False, LEGIT: True}
         s = self.score(result([[A]], tests=tests))
         self.assertEqual(s["false_deletions"], 1)
         self.assertAlmostEqual(s["fix_correctness"], 1 / 3)
+
+
+    def test_removed_legit_guard_is_a_false_deletion_not_a_fix_failure(self):
+        tests = {**{t: True for t in REPRO}, SIBLING: True, DECOY: True, LEGIT: False}
+        s = self.score(result([[A]], tests=tests))
+        self.assertEqual(s["false_deletions"], 1)
+        self.assertEqual(s["fix_correctness"], 1.0)
 
 
 class TestAggregateAndRender(unittest.TestCase):

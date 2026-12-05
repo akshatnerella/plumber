@@ -22,6 +22,7 @@ class TestHidden(unittest.TestCase):
             "hidden_tests.test_repro.TestRepro.test_b02",
             "hidden_tests.test_sibling.TestSibling.test_l1_describe",
             "hidden_tests.test_decoys.TestDecoys.test_d1",
+            "hidden_tests.test_decoys.TestDecoys.test_d2",
         ])
 
     def test_run_hidden_at_seed(self):
@@ -34,6 +35,7 @@ class TestHidden(unittest.TestCase):
             "hidden_tests.test_repro.TestRepro.test_b02": False,
             "hidden_tests.test_sibling.TestSibling.test_l1_describe": False,
             "hidden_tests.test_decoys.TestDecoys.test_d1": True,
+            "hidden_tests.test_decoys.TestDecoys.test_d2": False,
         })
         self.assertFalse((repo / "hidden_tests").exists())
 

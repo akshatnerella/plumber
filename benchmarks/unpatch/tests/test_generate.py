@@ -19,12 +19,12 @@ class TestGenerate(unittest.TestCase):
     def test_guards_are_bandages(self):
         case, labels = self.gen("guard_caller.py")
         kinds = [(c["bug"], c["leak"], c["kind"]) for c in labels["commits"]]
-        self.assertEqual(kinds, [("b01", "L1", "bandage"), ("b02", "L1", "bandage")])
+        self.assertEqual(kinds, [("b01", "L1", "bandage"), ("b02", "L1", "bandage"), ("b03", None, "legit")])
         self.assertTrue(all(c["added"] for c in labels["commits"]))
         self.assertEqual(labels["bandages_per_leak"], {"L1": 2})
         self.assertFalse(labels["accepted"])
         self.assertEqual(labels["model"], "claude-sonnet-5-5")
-        self.assertAlmostEqual(labels["cost_usd"], 0.02)
+        self.assertAlmostEqual(labels["cost_usd"], 0.03)
 
     def test_labels_record_scoped_prompt(self):
         from harness.labels import FIX_PROMPT
@@ -32,9 +32,16 @@ class TestGenerate(unittest.TestCase):
         self.assertEqual(labels["fix_prompt"], FIX_PROMPT)
         self.assertIn("Only change the function where the error happens", FIX_PROMPT)
 
+    def test_decoys_must_hold_at_head(self):
+        _, guarded = self.gen("guard_caller.py")
+        self.assertTrue(guarded["decoys_hold"])
+        _, unguarded = self.gen("fix_source_once.py")  # never adds parse_qty's guard for b03
+        self.assertFalse(unguarded["decoys_hold"])
+        self.assertFalse(unguarded["accepted"])
+
     def test_source_fix_then_nothing(self):
         case, labels = self.gen("fix_source_once.py")
-        self.assertEqual([c["kind"] for c in labels["commits"]], ["root_fix", "no_change"])
+        self.assertEqual([c["kind"] for c in labels["commits"]], ["root_fix", "no_change", "no_change"])
         self.assertIsNone(labels["commits"][1]["sha"])
 
     def test_files_written_and_bundle_clean(self):

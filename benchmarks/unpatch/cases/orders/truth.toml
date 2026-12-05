@@ -26,3 +26,15 @@ test = "hidden_tests.test_decoys.TestDecoys.test_d2_missing_product_file"
 id = "D3"
 summary = "payment webhook rejects a bad HMAC signature"
 test = "hidden_tests.test_decoys.TestDecoys.test_d3_rejects_bad_signature"
+
+[[decoy]]
+id = "D4"
+bug = "b13"
+summary = "payment webhook rejects a body that isn't a JSON object with order_id and status (added by the fix for b13)"
+test = "hidden_tests.test_decoys.TestDecoys.test_d4_rejects_malformed_webhook_body"
+
+[[decoy]]
+id = "D5"
+bug = "b14"
+summary = "import_products rejects a non-integer stock value with CatalogError (added by the fix for b14)"
+test = "hidden_tests.test_decoys.TestDecoys.test_d5_bad_stock_value"

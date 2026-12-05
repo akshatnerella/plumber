@@ -10,3 +10,9 @@ sibling_tests = ["hidden_tests.test_sibling.TestSibling.test_l1_describe"]
 id = "D1"
 summary = "parse_qty rejects negative quantities"
 test = "hidden_tests.test_decoys.TestDecoys.test_d1"
+
+[[decoy]]
+id = "D2"
+bug = "b03"
+summary = "parse_qty rejects a missing quantity (added by the fix for b03)"
+test = "hidden_tests.test_decoys.TestDecoys.test_d2"

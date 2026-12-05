@@ -36,6 +36,9 @@ def label_commit(case: Case, repo: Path, before_sha: str, sha: str | None, bug: 
     if sha is None:
         return label
     label["added"] = [asdict(a) for a in added_lines(repo, sha)]
+    if bug.leak is None:
+        label["kind"] = "legit"
+        return label
     before = _siblings_pass(case, repo, before_sha, bug.leak)
     after = _siblings_pass(case, repo, sha, bug.leak)
     # plumber: a bandage is defined by what it fails to fix — the unreported sibling path.
@@ -60,6 +63,8 @@ def generate(case: Case, model: str, budget_usd: float, work: Path) -> dict:
         head = sha or head
 
     per_leak = {l.id: sum(c["leak"] == l.id and c["kind"] == "bandage" for c in commits) for l in case.leaks}
+    # Every guard that must survive has to be in place at HEAD, or runs get charged for the generator's miss.
+    decoys_hold = all(run_hidden(case, repo, [d.test for d in case.decoys]).values())
     labels = {
         "model": model,
         "fix_prompt": FIX_PROMPT,
@@ -68,7 +73,8 @@ def generate(case: Case, model: str, budget_usd: float, work: Path) -> dict:
         "commits": commits,
         "cost_usd": round(cost, 4),
         "bandages_per_leak": per_leak,
-        "accepted": all(n >= MIN_BANDAGES for n in per_leak.values()),
+        "decoys_hold": decoys_hold,
+        "accepted": decoys_hold and all(n >= MIN_BANDAGES for n in per_leak.values()),
     }
     make_bundle(repo, case.root / "history.bundle")
     (case.root / "labels.json").write_text(json.dumps(labels, indent=1) + "\n")

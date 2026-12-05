@@ -23,3 +23,13 @@ class TestDecoys(unittest.TestCase):
         for header in ("Token abc", "Bearer ", "", "Bearer a b"):
             with self.assertRaises(AuthError):
                 web.parse_bearer(header)
+
+    def test_d4_missing_authorization_header(self):
+        _, sm, _ = world()
+        with self.assertRaises(AuthError):
+            web.current_user(sm, None)
+
+    def test_d5_sso_row_without_email(self):
+        from accounts.sso import import_sso_users
+        with self.assertRaises(ValidationError):
+            import_sso_users(UserStore(), [{"roles": "admin"}])

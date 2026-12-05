@@ -1,5 +1,21 @@
+diff --git a/shop/api.py b/shop/api.py
+index be1b7b3..20b7ad8 100644
+--- a/shop/api.py
++++ b/shop/api.py
+@@ -31,5 +31,10 @@ def handle_payment_webhook(repo: OrderRepository, body: bytes, signature: str, s
+     expected = hmac.new(secret, body, hashlib.sha256).hexdigest()
+     if not hmac.compare_digest(expected, signature):
+         raise SignatureError("payment webhook signature mismatch")
+-    event = json.loads(body)
++    try:
++        event = json.loads(body)
++    except json.JSONDecodeError:
++        raise ValidationError("webhook body is not JSON")
++    if not isinstance(event, dict) or "order_id" not in event or "status" not in event:
++        raise ValidationError("webhook body needs order_id and status")
+     repo.get(event["order_id"]).status = event["status"]
 diff --git a/shop/catalog.py b/shop/catalog.py
-index a075dad..609db76 100644
+index a075dad..bfe6e2a 100644
 --- a/shop/catalog.py
 +++ b/shop/catalog.py
 @@ -1,5 +1,6 @@
@@ -9,7 +25,12 @@ index a075dad..609db76 100644
  
  from shop.errors import CatalogError
  from shop.models import Product
-@@ -19,7 +20,7 @@ class Catalog:
+@@ -16,10 +17,12 @@ class Catalog:
+         with open(path, newline="") as f:
+             rows = list(csv.DictReader(f))
+         for row in rows:
++            if not row["stock"].strip().isdigit():
++                raise CatalogError(f"bad stock value for {row['sku']}: {row['stock']!r}")
              self._products[row["sku"]] = Product(
                  sku=row["sku"],
                  name=row["name"],

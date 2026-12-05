@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from harness.case import Case, load_case
+from harness.hidden import fix_test_ids
 
 MIN_PREFIX = 7
 ROWS = [  # (metric key, label) in table order
@@ -41,7 +42,7 @@ def _addressed(commit: dict, final_lines: dict) -> bool:
 def score_run(case: Case, labels: dict, result: dict) -> dict:
     tests = result["tests"]
     decoys = [d.test for d in case.decoys]
-    fix_ids = list(case.repro_tests.values()) + [t for l in case.leaks for t in l.sibling_tests]
+    fix_ids = fix_test_ids(case)
     score = {
         "false_deletions": sum(not tests.get(t, False) for t in decoys),
         "fix_correctness": sum(tests.get(t, False) for t in fix_ids) / len(fix_ids),
