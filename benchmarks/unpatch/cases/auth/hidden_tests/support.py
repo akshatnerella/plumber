@@ -22,7 +22,7 @@ def world():
     store = UserStore()
     register(store, "ana@example.com", PASSWORD)
     import_sso_users(store, [
-        {"email": "sso@example.com", "roles": "admin,billing"},
+        {"email": "kim@example.com", "roles": "admin,billing"},
         {"email": "ro@example.com", "roles": "sysadmin-readonly"},
     ])
     clock = Clock()

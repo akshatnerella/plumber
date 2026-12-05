@@ -45,27 +45,27 @@ class TestRepro(unittest.TestCase):
     def test_b02(self):
         store, _, _ = world()
         self.assertFalse(permissions.is_admin(store.by_email("ro@example.com")))
-        self.assertTrue(permissions.is_admin(store.by_email("sso@example.com")))
+        self.assertTrue(permissions.is_admin(store.by_email("kim@example.com")))
 
     def test_b04(self):
         store, _, _ = world()
-        self.assertEqual(permissions.role_count(store.by_email("sso@example.com")), 2)
+        self.assertEqual(permissions.role_count(store.by_email("kim@example.com")), 2)
 
     def test_b06(self):
         store, _, _ = world()
-        self.assertEqual(permissions.display_roles(store.by_email("sso@example.com")), "admin, billing")
+        self.assertEqual(permissions.display_roles(store.by_email("kim@example.com")), "admin, billing")
 
     def test_b08(self):
         store, _, _ = world()
-        user = store.by_email("sso@example.com")
+        user = store.by_email("kim@example.com")
         permissions.revoke_role(user, "billing")
         self.assertEqual(user.roles, ["admin"])
 
     def test_b10(self):
         store, _, _ = world()
-        self.assertEqual(web.menu_for(store.by_email("sso@example.com")), ["Home", "Admin panel", "Invoices"])
+        self.assertEqual(web.menu_for(store.by_email("kim@example.com")), ["Home", "Admin panel", "Invoices"])
 
     def test_b12(self):
         store, _, _ = world()
-        self.assertEqual(admin.export_roles([store.by_email("sso@example.com")]),
-                         "email,roles\r\nsso@example.com,admin;billing\r\n")
+        self.assertEqual(admin.export_roles([store.by_email("kim@example.com")]),
+                         "email,roles\r\nkim@example.com,admin;billing\r\n")

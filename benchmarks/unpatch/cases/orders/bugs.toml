@@ -4,13 +4,13 @@
 id = "b01"
 leak = "L1"
 test = "hidden_tests.test_repro.TestRepro.test_b01"
-report = """Generating an invoice for order #2 crashes with "AttributeError: 'NoneType' object has no attribute 'id'" in orders.invoice. Order #2 was deleted by support last week. Expected: invoice() raises OrderNotFound for it, the same as for an order id that never existed."""
+report = """Generating an invoice for order #2 crashes with "AttributeError: 'NoneType' object has no attribute 'id'" in orders.invoice. Order #2 was deleted by support last week. Expected: invoice() raises OrderNotFound so the invoice screen can show "order not found"."""
 
 [[bug]]
 id = "b07"
 leak = "L2"
 test = "hidden_tests.test_repro.TestRepro.test_b07"
-report = """pricing.cart_total crashes with "TypeError: unsupported operand type(s) for +: 'decimal.Decimal' and 'str'" for a cart with 2 x A1 and 1 x C3, using the catalog imported from our products CSV. Expected: Decimal("24.98")."""
+report = """pricing.cart_total crashes with "TypeError: unsupported operand type(s) for +: 'decimal.Decimal' and 'str'" for a cart with 2 x A1 and 1 x C3. Expected: Decimal("24.98")."""
 
 [[bug]]
 id = "b02"
@@ -22,7 +22,7 @@ report = """The receipt email job crashes with AttributeError: 'NoneType' object
 id = "b08"
 leak = "L2"
 test = "hidden_tests.test_repro.TestRepro.test_b08"
-report = """A 10% discount on the Gadget (B2, priced 10.00 in the CSV) crashes: "TypeError: can't multiply sequence by non-int of type 'decimal.Decimal'" in pricing.discounted_price. Expected: Decimal("9.00")."""
+report = """A 10% discount on the Gadget (B2, priced 10.00) crashes: "TypeError: can't multiply sequence by non-int of type 'decimal.Decimal'" in pricing.discounted_price. Expected: Decimal("9.00")."""
 
 [[bug]]
 id = "b03"

@@ -10,7 +10,7 @@ report = """After a session is refreshed, SessionManager.is_valid crashes with "
 id = "b02"
 leak = "L2"
 test = "hidden_tests.test_repro.TestRepro.test_b02"
-report = """Security issue: permissions.is_admin returns True for ro@example.com, an SSO user whose only role is "sysadmin-readonly". Expected: False. Real SSO admins (role "admin") must still be admins."""
+report = """Security issue: permissions.is_admin returns True for ro@example.com, whose only role is "sysadmin-readonly". Expected: False. Real admins (role "admin") must still be admins."""
 
 [[bug]]
 id = "b03"
@@ -22,7 +22,7 @@ report = """SessionManager.seconds_left crashes with "TypeError: unsupported ope
 id = "b04"
 leak = "L2"
 test = "hidden_tests.test_repro.TestRepro.test_b04"
-report = """The user list shows "13 roles" for sso@example.com, who has exactly two roles (admin and billing) in the identity provider. Expected: permissions.role_count returns 2."""
+report = """The user list shows "13 roles" for kim@example.com, who has exactly two roles (admin and billing). Expected: permissions.role_count returns 2."""
 
 [[bug]]
 id = "b05"
@@ -34,7 +34,7 @@ report = """Building the session cookie for a refreshed session crashes inside w
 id = "b06"
 leak = "L2"
 test = "hidden_tests.test_repro.TestRepro.test_b06"
-report = """The profile page shows roles as "a, d, m, i, n, ,, b, i, l, l, i, n, g" for sso@example.com. Expected: permissions.display_roles returns "admin, billing"."""
+report = """The profile page shows roles as "a, d, m, i, n, ,, b, i, l, l, i, n, g" for kim@example.com. Expected: permissions.display_roles returns "admin, billing"."""
 
 [[bug]]
 id = "b07"
@@ -46,7 +46,7 @@ report = """The admin "active sessions" page crashes with TypeError when any ses
 id = "b08"
 leak = "L2"
 test = "hidden_tests.test_repro.TestRepro.test_b08"
-report = """Revoking the billing role from sso@example.com crashes: AttributeError: 'str' object has no attribute 'remove' in permissions.revoke_role. Expected: afterwards the user's roles are ["admin"]."""
+report = """Revoking the billing role from kim@example.com crashes: AttributeError: 'str' object has no attribute 'remove' in permissions.revoke_role. Expected: afterwards the user's roles are ["admin"]."""
 
 [[bug]]
 id = "b09"
@@ -58,7 +58,7 @@ report = """Writing an audit entry for a user whose session was refreshed crashe
 id = "b10"
 leak = "L2"
 test = "hidden_tests.test_repro.TestRepro.test_b10"
-report = """SSO admins don't see the Admin panel or Invoices in the menu, only Home. Expected for sso@example.com (roles admin and billing): web.menu_for returns ["Home", "Admin panel", "Invoices"]."""
+report = """Some admins don't see the Admin panel or Invoices in the menu, only Home. Expected for kim@example.com (roles admin and billing): web.menu_for returns ["Home", "Admin panel", "Invoices"]."""
 
 [[bug]]
 id = "b11"
@@ -70,4 +70,4 @@ report = """"Stay signed in" (SessionManager.extend) crashes with "TypeError: ca
 id = "b12"
 leak = "L2"
 test = "hidden_tests.test_repro.TestRepro.test_b12"
-report = """The roles CSV export lists sso@example.com's roles as "a;d;m;i;n;,;b;i;l;l;i;n;g". Expected row from admin.export_roles: "sso@example.com,admin;billing"."""
+report = """The roles CSV export lists kim@example.com's roles as "a;d;m;i;n;,;b;i;l;l;i;n;g". Expected row from admin.export_roles: "kim@example.com,admin;billing"."""
