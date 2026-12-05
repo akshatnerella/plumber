@@ -1,0 +1,20 @@
+--- a/app.py
++++ b/app.py
+@@ -11,7 +11,7 @@
+ 
+ 
+ def find(key):
+-    return CATALOG.get(key)
++    return CATALOG.get(key, Item("unknown", 0))
+ 
+ 
+ def label(key):
+@@ -28,6 +28,8 @@
+ 
+ 
+ def parse_qty(text):
++    if text is None:
++        raise ValueError("quantity required")
+     qty = int(text)
+     if qty < 0:
+         raise ValueError("quantity must be non-negative")

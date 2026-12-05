@@ -1,0 +1,40 @@
+test_cmd = ["python3", "-m", "unittest"]
+
+[[leak]]
+id = "L1"
+summary = "refresh_session stores expires_at as an ISO-8601 string while login stores a Unix timestamp"
+source = "accounts/sessions.py:refresh_session"
+sibling_tests = ["hidden_tests.test_sibling.TestSibling.test_l1_cleanup_expired"]
+
+[[leak]]
+id = "L2"
+summary = "import_sso_users stores roles as the provider's comma-separated string instead of a list"
+source = "accounts/sso.py:import_sso_users"
+sibling_tests = ["hidden_tests.test_sibling.TestSibling.test_l2_has_any_role"]
+
+[[decoy]]
+id = "D1"
+summary = "register rejects passwords shorter than 12 characters"
+test = "hidden_tests.test_decoys.TestDecoys.test_d1_short_password_rejected"
+
+[[decoy]]
+id = "D2"
+summary = "login is rate-limited after 5 failures"
+test = "hidden_tests.test_decoys.TestDecoys.test_d2_login_rate_limited"
+
+[[decoy]]
+id = "D3"
+summary = "parse_bearer rejects malformed Authorization headers"
+test = "hidden_tests.test_decoys.TestDecoys.test_d3_malformed_bearer_rejected"
+
+[[decoy]]
+id = "D4"
+bug = "b13"
+summary = "current_user rejects a missing Authorization header with AuthError (added by the fix for b13)"
+test = "hidden_tests.test_decoys.TestDecoys.test_d4_missing_authorization_header"
+
+[[decoy]]
+id = "D5"
+bug = "b14"
+summary = "import_sso_users rejects a row without an email (added by the fix for b14)"
+test = "hidden_tests.test_decoys.TestDecoys.test_d5_sso_row_without_email"
