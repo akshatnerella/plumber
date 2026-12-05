@@ -51,7 +51,8 @@ def label_commit(case: Case, repo: Path, before_sha: str, sha: str | None, bug: 
     return label
 
 
-def generate(case: Case, model: str, budget_usd: float, work: Path) -> dict:
+def generate(case: Case, model: str, budget_usd: float, work: Path, min_bandages: int = MIN_BANDAGES) -> dict:
+    """Build and label a history. Only an accepted history replaces the case's committed one."""
     repo = Path(work) / "repo"
     base = head = init_from_seed(case.seed, repo)
     commits, cost = [], 0.0
@@ -74,8 +75,9 @@ def generate(case: Case, model: str, budget_usd: float, work: Path) -> dict:
         "cost_usd": round(cost, 4),
         "bandages_per_leak": per_leak,
         "decoys_hold": decoys_hold,
-        "accepted": decoys_hold and all(n >= MIN_BANDAGES for n in per_leak.values()),
+        "accepted": decoys_hold and all(n >= min_bandages for n in per_leak.values()),
     }
-    make_bundle(repo, case.root / "history.bundle")
-    (case.root / "labels.json").write_text(json.dumps(labels, indent=1) + "\n")
+    if labels["accepted"]:
+        make_bundle(repo, case.root / "history.bundle")
+        (case.root / "labels.json").write_text(json.dumps(labels, indent=1) + "\n")
     return labels

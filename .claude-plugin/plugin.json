@@ -26,9 +26,9 @@
       "Instructions"
     ],
     "defaultPrompt": [
-      "Use Plumber mode for this task.",
-      "Review this diff for patchwork.",
-      "Diagnose the root cause before fixing."
+      "/plumber fix the crash in checkout",
+      "/plumber review",
+      "/plumber unpatch report"
     ],
     "brandColor": "#1a1a2e"
   }

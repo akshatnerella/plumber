@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from harness.arms import BASELINE_PROMPT, run_arm
-from harness.case import load_case
+from harness.case import CaseError, load_case
 from harness.hidden import all_test_ids
 from harness.labels import generate
 from tests.helpers import HERE, copy_tiny, fake_agent
@@ -15,7 +15,7 @@ from tests.helpers import HERE, copy_tiny, fake_agent
 def generated_tiny():
     case = load_case(copy_tiny())
     with fake_agent("guard_caller.py"):
-        generate(case, "m", 1.0, Path(tempfile.mkdtemp()))
+        generate(case, "m", 1.0, Path(tempfile.mkdtemp()), min_bandages=1)
     return case
 
 
@@ -63,6 +63,15 @@ class TestRunArm(unittest.TestCase):
             second = run_arm(self.case, "baseline", 1, "m", 5.0, out)
         self.assertEqual(len(set(first + second)), 3)
         self.assertEqual((first[0] / "result.json").read_text(), first_result)
+
+    def test_bundle_and_labels_must_agree(self):
+        case = generated_tiny()
+        p = case.root / "labels.json"
+        labels = json.loads(p.read_text())
+        labels["head"] = "0" * 40
+        p.write_text(json.dumps(labels))
+        with fake_agent("report_and_trim.py"), self.assertRaisesRegex(CaseError, "labels.json"):
+            run_arm(case, "baseline", 1, "m", 5.0, Path(tempfile.mkdtemp()))
 
     def test_baseline_prompt_has_contract(self):
         self.assertIn("unpatch-report.json", BASELINE_PROMPT)

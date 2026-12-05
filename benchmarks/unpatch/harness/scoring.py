@@ -24,7 +24,8 @@ def _cited_groups(report: dict, shas: list[str]) -> list[set[str]]:
     groups = []
     for leak in report.get("leaks", []):
         cited = set()
-        for b in leak.get("bandages", []) if isinstance(leak, dict) else []:
+        bandages = leak.get("bandages") if isinstance(leak, dict) else None
+        for b in bandages if isinstance(bandages, list) else []:
             ref = b.get("commit") if isinstance(b, dict) else None
             if not isinstance(ref, str) or len(ref) < MIN_PREFIX:
                 continue
@@ -101,13 +102,22 @@ def render_markdown(by_case: dict, model: str) -> str:
     return "\n".join(out)
 
 
-def score_all(raw: Path, cases: Path) -> tuple[dict, set[str]]:
-    by_case, models = {}, set()
+def score_all(raw: Path, cases: Path) -> tuple[dict, set[str], list[Path]]:
+    """Aggregate runs per (case, arm, model). Runs made against an older history are skipped, not mis-scored."""
+    groups, models, skipped = {}, set(), []
     for case_dir in sorted(p for p in Path(raw).iterdir() if p.is_dir()):
         case = load_case(Path(cases) / case_dir.name)
         labels = json.loads((case.root / "labels.json").read_text())
         for arm_dir in sorted(p for p in case_dir.iterdir() if p.is_dir()):
-            results = [json.loads(p.read_text()) for p in sorted(arm_dir.glob("*/result.json"))]
-            models |= {r["model"] for r in results}
-            by_case.setdefault(case.name, {})[arm_dir.name] = aggregate([score_run(case, labels, r) for r in results])
-    return by_case, models
+            for path in sorted(arm_dir.glob("*/result.json")):
+                r = json.loads(path.read_text())
+                if r["base"] != labels["head"]:
+                    skipped.append(path)
+                    continue
+                models.add(r["model"])
+                key = (case.name, f"{arm_dir.name} · {r['model']}")
+                groups.setdefault(key, []).append(score_run(case, labels, r))
+    by_case = {}
+    for (case_name, column), scores in groups.items():
+        by_case.setdefault(case_name, {})[column] = aggregate(scores)
+    return by_case, models, skipped
