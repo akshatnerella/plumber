@@ -24,7 +24,7 @@ Each case in `cases/` is a small app with planted leaks:
 
 ## Running it
 
-From this directory. Needs Python 3.11+, git, and the `claude` CLI signed in. Agents run with `--safe-mode`, so none of your own CLAUDE.md, plugins, hooks or MCP servers reach them.
+From this directory. Needs Python 3.11+, git, and the `claude` CLI signed in. Agents run with `--setting-sources project --strict-mcp-config`, so none of your installed plugins, user settings, hooks, CLAUDE.md or MCP servers reach them, while skills (which `/plumber` needs) still work.
 
 ```bash
 python3 check.py cases/orders                 # free: is the case valid and solvable?
