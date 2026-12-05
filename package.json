@@ -6,15 +6,21 @@
   "main": ".opencode/plugins/plumber.mjs",
   "files": [
     ".opencode/plugins/",
-    "skills/",
-    "commands/"
+    "src/"
   ],
   "scripts": {
     "sync": "node scripts/sync.mjs",
-    "check": "node scripts/sync.mjs --check"
+    "check": "node scripts/sync.mjs --check",
+    "test": "node --test 'scripts/*.test.mjs'"
   },
   "homepage": "https://github.com/akshatnerella/plumber",
   "repository": "github:akshatnerella/plumber",
   "license": "MIT",
-  "keywords": ["opencode", "plugin", "simplicity", "root-cause", "refactoring"]
+  "keywords": [
+    "opencode",
+    "plugin",
+    "simplicity",
+    "root-cause",
+    "refactoring"
+  ]
 }
