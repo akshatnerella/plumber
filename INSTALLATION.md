@@ -9,6 +9,8 @@
 
 (Send as two separate prompts)
 
+Then hand it work with `/plumber <task>`; it runs as its own agent. It may be listed as `/plumber:plumber`.
+
 ## Codex
 
 ```bash
@@ -37,6 +39,10 @@ Add to `opencode.json`:
 ```bash
 clawhub install plumber
 ```
+
+## Rule-file agents
+
+Cursor, Windsurf, Cline, Kiro and Copilot in the editor get the always-on ruleset. The `/plumber` modes (fix with evidence, review, audit, unpatch) need a host that runs skills: Claude Code, Codex, Copilot CLI, OpenCode or OpenClaw.
 
 ## Cursor
 

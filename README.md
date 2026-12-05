@@ -148,7 +148,17 @@ def process(data: dict):
 
 ## How it works
 
-Before touching any code, the agent runs this silently:
+Type `/plumber <task>` and hand it the job. In Claude Code it runs as its own agent, starting fresh with just your task and the rules, so a long conversation can't crowd them out. It:
+
+1. **Walks upstream** from the symptom to where the bad value starts, and checks every other reader of that source.
+2. **Shows its evidence** before editing: root cause with `file:line`, the sibling paths, patch or redesign, what gets deleted, blast radius.
+3. **Stops before big changes**: more than 5 files or a public interface, and it proposes instead. `/plumber go <task>` approves.
+4. **Fixes at the source**, removes the guards that become unnecessary, and runs your tests.
+5. **Reviews its own diff** for patchwork before it reports back.
+
+On a toy repo with an existing bandage, asked to fix a crash in one function: plain Sonnet 5.5 patched that function 3 times out of 3; `/plumber` fixed the shared source and removed the old bandage 3 times out of 3.
+
+Underneath, it runs this ladder:
 
 ```
 1. What is the actual problem?         (not the symptom)
@@ -174,18 +184,37 @@ For Codex, Cursor, Windsurf, Cline, Kiro, Copilot, OpenCode, and more — see [I
 
 ## Commands
 
+One command. The first word picks the mode.
+
 | Command | |
 |---------|--|
-| `/plumber [lite \| full \| ultra \| off]` | Set intensity |
-| `/plumber-diagnose` | Show root cause breakdown before acting |
-| `/plumber-review` | Flag patchwork in the current diff |
-| `/plumber-audit` | Scan the whole repo for accumulated patches |
+| `/plumber <task>` | Fix at the root, with evidence |
+| `/plumber lite <task>` | Do what was asked; flag the cleaner redesign in one line |
+| `/plumber ultra <task>` | Diagnose only, and question whether the problem should exist |
+| `/plumber go <task>` | Fix, with a big redesign approved up front |
+| `/plumber review` | Flag patchwork in the current diff |
+| `/plumber audit` | Scan the whole repo for accumulated patches |
+| `/plumber unpatch` | Undo the bandages in your git history (below) |
 
 `/plumber ultra` for when the codebase has wronged you personally.
 
+## `/plumber unpatch`
+
+Every "fix" that added a null check, a try/except or a special case where the symptom showed left a bandage, and the leak behind it is still there. Unpatch reads your git history, finds the guards that fix commits added and that are still in the code, gives each one a verdict (**delete**, **move** to the boundary, **model** the state explicitly, or **keep**), groups the bandages by the real cause, fixes each cause once, and removes its bandages. Validation at trust boundaries, data-loss protection and security checks are always kept.
+
+```
+/plumber unpatch                    # find, fix, clean up; changes left uncommitted for review
+/plumber unpatch report             # just the findings
+/plumber unpatch since 2026-01-01 src/billing
+```
+
+It writes `unpatch-report.json` (every leak, the commits that bandaged it, every guard kept and why) and ends with one line: `<B> bandages in <C> fix commits → <L> leaks · <K> guards kept · <N> lines removed`.
+
+See [benchmarks/unpatch/](benchmarks/unpatch/) for how it's measured.
+
 ## Contributing
 
-The rules live in [`skills/plumber/SKILL.md`](skills/plumber/SKILL.md) and the commands in [`commands/`](commands/). Every per-agent copy is generated from them: edit those, then run `node scripts/sync.mjs`. CI fails if a copy is out of sync.
+Two files are the source: [`src/rules.md`](src/rules.md) (the ruleset) and [`src/request.md`](src/request.md) (how one `/plumber` run works). The Claude Code skill and every other agent's copy are generated from them: edit those, then run `node scripts/sync.mjs`. CI fails if a copy is out of sync.
 
 ---
 
