@@ -48,7 +48,10 @@ def clone_bundle(bundle: Path, dest: Path) -> str:
 
 
 def _is_code(path: str) -> bool:
-    return path.endswith(CODE_SUFFIXES) and not path.startswith("tests/") and "/tests/" not in path
+    """App code: what bandages are made of and what cleanup should shrink. Tests are not app code."""
+    name = path.rsplit("/", 1)[-1]
+    in_tests = path.startswith("tests/") or "/tests/" in path or name.startswith("test_")
+    return path.endswith(CODE_SUFFIXES) and not in_tests
 
 
 def added_lines(repo: Path, sha: str) -> list[AddedLine]:
@@ -69,9 +72,9 @@ def added_lines(repo: Path, sha: str) -> list[AddedLine]:
 def net_lines_removed(repo: Path, base: str) -> int:
     git(repo, "add", "-A", "--intent-to-add")
     added = removed = 0
-    for row in git(repo, "diff", "--numstat", base, "--", ".", f":!{REPORT}").splitlines():
-        a, r, _ = row.split("\t", 2)
-        if a != "-":
+    for row in git(repo, "diff", "--numstat", base).splitlines():
+        a, r, path = row.split("\t", 2)
+        if a != "-" and _is_code(path):
             added, removed = added + int(a), removed + int(r)
     return removed - added
 

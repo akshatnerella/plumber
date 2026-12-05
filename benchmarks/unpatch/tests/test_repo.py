@@ -73,6 +73,12 @@ class TestRepo(unittest.TestCase):
         (self.repo / "unpatch-report.json").write_text("{}\n" * 50)
         self.assertEqual(net_lines_removed(self.repo, self.base), -2)
 
+    def test_net_lines_removed_ignores_tests(self):
+        (self.repo / "tests").mkdir()
+        (self.repo / "tests" / "test_new.py").write_text("x = 1\n" * 30)
+        (self.repo / "test_top.py").write_text("y = 2\n" * 5)
+        self.assertEqual(net_lines_removed(self.repo, self.base), 0)
+
     def test_still_present(self):
         line = AddedLine("app.py", 14, "    return CATALOG.get(key)")
         self.assertTrue(still_present(self.repo, line))
