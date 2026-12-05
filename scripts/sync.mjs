@@ -11,14 +11,14 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const rules = read('src/rules.md');
 const request = read('src/request.md');
 const description =
-  'Root cause first. Hand plumber a bug or task: it finds the real cause with evidence, fixes it at the source, removes the patches, and reviews its own diff. Also: review, audit.';
+  'Root cause first. Hand plumber a bug or task: it finds the real cause with evidence, fixes it at the source, removes the patches, and reviews its own diff. Also: review, audit, unpatch (clean up the bandages left in a repo history).';
 const meta = 'homepage: https://github.com/akshatnerella/plumber\nlicense: MIT';
 const skillBody = `${request}\n${rules}`;
 
 const outputs = {
   // Claude Code: runs as its own subagent (context: fork), only when the user calls it.
   'skills/plumber/SKILL.md':
-    `---\nname: plumber\ndescription: "${description}"\nargument-hint: "[lite|ultra|go|review|audit] <task>"\n` +
+    `---\nname: plumber\ndescription: "${description}"\nargument-hint: "[lite|ultra|go|review|audit|unpatch] <task>"\n` +
     `context: fork\ndisable-model-invocation: true\n${meta}\n---\n\n${skillBody}`,
   '.openclaw/skills/plumber/SKILL.md': `---\nname: plumber\ndescription: "${description}"\n${meta}\n---\n\n${skillBody}`,
   '.cursor/rules/plumber.mdc':
