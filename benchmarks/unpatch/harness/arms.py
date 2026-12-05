@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from harness.agent import run_claude
-from harness.case import Case
+from harness.case import Case, CaseError
 from harness.hidden import all_test_ids, run_hidden
 from harness.repo import REPORT, clone_bundle, git, net_lines_removed
 
@@ -58,7 +58,8 @@ def run_arm(case: Case, arm: str, runs: int, model: str, budget_usd: float, out:
     for i in range(runs):
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp) / "repo"
-            clone_bundle(case.root / "history.bundle", repo)
+            if clone_bundle(case.root / "history.bundle", repo) != labels["head"]:
+                raise CaseError(f"{case.name}: history.bundle and labels.json disagree; regenerate the case")
             agent = run_claude(prompt, repo, model, budget_usd, plugin_dir=plugin_dir)
             report = _read_report(repo)
             result = {

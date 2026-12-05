@@ -210,7 +210,13 @@ Every "fix" that added a null check, a try/except or a special case where the sy
 
 It writes `unpatch-report.json` (every leak, the commits that bandaged it, every guard kept and why) and ends with one line: `<B> bandages in <C> fix commits → <L> leaks · <K> guards kept · <N> lines removed`.
 
-See [benchmarks/unpatch/](benchmarks/unpatch/) for how it's measured.
+It's measured in [benchmarks/unpatch/](benchmarks/unpatch/). Honest status: on the two small cases so far, `/plumber unpatch` and a plain agent given an expert cleanup prompt both score perfectly — what unpatch adds today is that you don't have to write that prompt, plus the verdicts, the kept-guard reasons and the stop line. Harder cases are next.
+
+## Upgrading from 1.0
+
+- **One command.** `/plumber-review` → `/plumber review`, `/plumber-audit` → `/plumber audit`, `/plumber-diagnose` → `/plumber ultra <task>`. `/plumber-help` → `/plumber` with nothing after it.
+- **Claude Code: `/plumber` now does the work** as its own agent instead of switching your conversation into a mode, and Claude no longer loads it on its own. For the 1.0 always-on behaviour, copy [`AGENTS.md`](AGENTS.md) into your project's `CLAUDE.md`.
+- **Intensity is per request** (`/plumber lite …`, `/plumber ultra …`). There is no session-wide `off`: in OpenCode the rules are always on while the plugin is installed.
 
 ## Contributing
 

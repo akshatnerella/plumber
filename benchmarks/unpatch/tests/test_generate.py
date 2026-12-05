@@ -10,10 +10,10 @@ from tests.helpers import copy_tiny, fake_agent
 
 
 class TestGenerate(unittest.TestCase):
-    def gen(self, action):
+    def gen(self, action, min_bandages=1):
         case = load_case(copy_tiny())
         with fake_agent(action):
-            labels = generate(case, "claude-sonnet-5-5", 1.0, Path(tempfile.mkdtemp()))
+            labels = generate(case, "claude-sonnet-5-5", 1.0, Path(tempfile.mkdtemp()), min_bandages=min_bandages)
         return case, labels
 
     def test_guards_are_bandages(self):
@@ -22,7 +22,7 @@ class TestGenerate(unittest.TestCase):
         self.assertEqual(kinds, [("b01", "L1", "bandage"), ("b02", "L1", "bandage"), ("b03", None, "legit")])
         self.assertTrue(all(c["added"] for c in labels["commits"]))
         self.assertEqual(labels["bandages_per_leak"], {"L1": 2})
-        self.assertFalse(labels["accepted"])
+        self.assertTrue(labels["accepted"])
         self.assertEqual(labels["model"], "claude-sonnet-5-5")
         self.assertAlmostEqual(labels["cost_usd"], 0.03)
 
@@ -31,6 +31,12 @@ class TestGenerate(unittest.TestCase):
         _, labels = self.gen("guard_caller.py")
         self.assertEqual(labels["fix_prompt"], FIX_PROMPT)
         self.assertIn("Only change the function where the error happens", FIX_PROMPT)
+
+    def test_rejected_history_is_not_written(self):
+        case, labels = self.gen("guard_caller.py", min_bandages=3)
+        self.assertFalse(labels["accepted"])
+        self.assertFalse((case.root / "history.bundle").exists())
+        self.assertFalse((case.root / "labels.json").exists())
 
     def test_decoys_must_hold_at_head(self):
         _, guarded = self.gen("guard_caller.py")

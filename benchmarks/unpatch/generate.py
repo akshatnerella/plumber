@@ -24,4 +24,5 @@ for c in labels["commits"]:
 print(f"bandages per leak: {labels['bandages_per_leak']}")
 print(f"cost: ${labels['cost_usd']:.2f}")
 print(f"decoys hold at HEAD: {labels['decoys_hold']}")
-print("ACCEPTED" if labels["accepted"] else "REJECTED (needs >= 3 bandages per leak and every decoy holding at HEAD)")
+print("ACCEPTED — wrote history.bundle and labels.json" if labels["accepted"]
+      else "REJECTED (needs >= 3 bandages per leak and every decoy holding at HEAD) — committed history left unchanged")

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from harness.arms import run_arm
 from harness.case import load_case
-from harness.scoring import aggregate, render_markdown, score_run
+from harness.scoring import aggregate, render_markdown, score_all, score_run
 from tests.helpers import FIX, HERE, fake_agent
 from tests.test_run import generated_tiny
 
@@ -79,6 +79,13 @@ class TestScoreRun(unittest.TestCase):
         s = self.score(r)
         self.assertEqual(s["bandage_precision"], 1.0)
 
+    def test_non_list_bandages_do_not_crash(self):
+        for junk in (None, 5, "x", {"commit": A}):
+            r = result([[A]])
+            r["report"]["leaks"].append({"bandages": junk})
+            s = self.score(r)
+            self.assertEqual(s["bandage_precision"], 1.0)
+
     def test_invalid_report_scores_zero(self):
         s = self.score(result([], valid=False))
         self.assertEqual((s["bandage_recall"], s["bandage_precision"], s["leak_grouping"]), (0.0, 0.0, 0.0))
@@ -114,6 +121,23 @@ class TestAggregateAndRender(unittest.TestCase):
         self.assertTrue(rows[0].startswith("| False deletions"), rows[0])
 
 
+class TestScoreAll(unittest.TestCase):
+    def test_separates_models_and_skips_stale_runs(self):
+        case = generated_tiny()
+        raw = Path(tempfile.mkdtemp()) / "raw"
+        with fake_agent("report_and_trim.py"):
+            run_arm(case, "baseline", 1, "m1", 5.0, raw)
+            run_arm(case, "baseline", 2, "m2", 5.0, raw)
+            [stale] = run_arm(case, "baseline", 1, "m2", 5.0, raw)
+        r = json.loads((stale / "result.json").read_text())
+        r["base"] = "f" * 40  # scored against an older history
+        (stale / "result.json").write_text(json.dumps(r))
+        by_case, models, skipped = score_all(raw, case.root.parent)
+        self.assertEqual(sorted(by_case["tiny"]), ["baseline · m1", "baseline · m2"])
+        self.assertEqual(by_case["tiny"]["baseline · m2"]["runs"], 2)
+        self.assertEqual(skipped, [stale / "result.json"])
+
+
 class TestScoreCli(unittest.TestCase):
     def test_scores_raw_runs(self):
         case = generated_tiny()
@@ -126,7 +150,7 @@ class TestScoreCli(unittest.TestCase):
         [md] = list((tmp / "results").glob("*.md"))
         [js] = list((tmp / "results").glob("*.json"))
         self.assertIn("| False deletions", md.read_text())
-        self.assertEqual(json.loads(js.read_text())["tiny"]["baseline"]["runs"], 2)
+        self.assertEqual(json.loads(js.read_text())["tiny"]["baseline · m"]["runs"], 2)
 
 
 if __name__ == "__main__":

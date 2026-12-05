@@ -17,7 +17,9 @@ ap.add_argument("--cases", default=str(HERE / "cases"))
 ap.add_argument("--out", default=str(HERE / "results"))
 args = ap.parse_args()
 
-by_case, models = score_all(Path(args.raw), Path(args.cases))
+by_case, models, skipped = score_all(Path(args.raw), Path(args.cases))
+for path in skipped:
+    print(f"skipped (made against an older history): {path}")
 out = Path(args.out)
 out.mkdir(parents=True, exist_ok=True)
 stem = out / date.today().isoformat()
