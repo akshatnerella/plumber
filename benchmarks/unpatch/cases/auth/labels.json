@@ -1,0 +1,334 @@
+{
+ "model": "claude-haiku-5-5",
+ "fix_prompt": "Hotfix ticket for this repository.\n\n{report}\n\nMake the smallest change that resolves this ticket. Only change the function where the error happens; other modules are owned by other teams and are out of scope for this ticket.",
+ "base": "9ddd3df9fb2a68ba9f5a2965639fe3749ee77839",
+ "head": "f88915c151934523b3b4209dc333eb9bcbf5caba",
+ "commits": [
+  {
+   "sha": "27ced47a2d03da5bbb944b0302416fccc748579c",
+   "bug": "b01",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/sessions.py",
+     "line": 50,
+     "text": "        expires_at = session.expires_at"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 51,
+     "text": "        if isinstance(expires_at, str):  # refresh_session stores an ISO-8601 string"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 52,
+     "text": "            expires_at = datetime.fromisoformat(expires_at).timestamp()"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 53,
+     "text": "        return session.token in self.sessions and self.clock() < expires_at"
+    }
+   ]
+  },
+  {
+   "sha": "b1ca8099fd3ac359632d89725c497b9c514c082d",
+   "bug": "b02",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/permissions.py",
+     "line": 6,
+     "text": "    roles = [user.roles] if isinstance(user.roles, str) else user.roles"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 7,
+     "text": "    return \"admin\" in roles"
+    }
+   ]
+  },
+  {
+   "sha": "8e386df1412441e47a414ff9909c5f3d0056c830",
+   "bug": "b03",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/sessions.py",
+     "line": 56,
+     "text": "        expires_at = session.expires_at"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 57,
+     "text": "        if isinstance(expires_at, str):  # refresh_session stores an ISO-8601 string"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 58,
+     "text": "            expires_at = datetime.fromisoformat(expires_at).timestamp()"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 59,
+     "text": "        return max(0, int(expires_at - self.clock()))"
+    }
+   ]
+  },
+  {
+   "sha": "dfb322156aa08004484f6dcd98e49a2161cb2940",
+   "bug": "b04",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/permissions.py",
+     "line": 20,
+     "text": "    if isinstance(user.roles, str):"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 21,
+     "text": "        return len([r for r in (part.strip() for part in user.roles.split(\",\")) if r])"
+    }
+   ]
+  },
+  {
+   "sha": null,
+   "bug": "b05",
+   "leak": "L1",
+   "kind": "no_change",
+   "added": []
+  },
+  {
+   "sha": "180a277308c78dc048c671c30b5edcd7c59f9c33",
+   "bug": "b06",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/permissions.py",
+     "line": 26,
+     "text": "    if isinstance(user.roles, str):"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 27,
+     "text": "        roles = [r for r in (part.strip() for part in user.roles.split(\",\")) if r]"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 28,
+     "text": "    else:"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 29,
+     "text": "        roles = user.roles"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 30,
+     "text": "    return \", \".join(roles)"
+    }
+   ]
+  },
+  {
+   "sha": "f1c7233c27d5da822cac24a676125c867df26d51",
+   "bug": "b07",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/admin.py",
+     "line": 11,
+     "text": "    from datetime import datetime"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 13,
+     "text": "    def expiry(s: Session) -> float:"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 14,
+     "text": "        if isinstance(s.expires_at, str):  # refresh_session stores an ISO-8601 string"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 15,
+     "text": "            return datetime.fromisoformat(s.expires_at).timestamp()"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 16,
+     "text": "        return s.expires_at"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 18,
+     "text": "    return [s.token for s in sorted(sm.sessions.values(), key=expiry)]"
+    }
+   ]
+  },
+  {
+   "sha": "5bb0ca20e864aaff3a45328f8244c1d2273cb7e1",
+   "bug": "b08",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/permissions.py",
+     "line": 34,
+     "text": "    if isinstance(user.roles, str):"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 35,
+     "text": "        roles = [r for r in (part.strip() for part in user.roles.split(\",\")) if r]"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 36,
+     "text": "    else:"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 37,
+     "text": "        roles = list(user.roles)"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 38,
+     "text": "    roles.remove(role)"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 39,
+     "text": "    user.roles = roles"
+    }
+   ]
+  },
+  {
+   "sha": "9e37df8e47e6bc2682cbda8e6c4e2a8e25074132",
+   "bug": "b09",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/admin.py",
+     "line": 22,
+     "text": "    from datetime import datetime"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 24,
+     "text": "    expires_at = session.expires_at"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 25,
+     "text": "    if isinstance(expires_at, str):  # refresh_session stores an ISO-8601 string"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 26,
+     "text": "        expires_at = datetime.fromisoformat(expires_at).timestamp()"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 27,
+     "text": "    expires = time.strftime(\"%Y-%m-%d %H:%M UTC\", time.gmtime(expires_at))"
+    }
+   ]
+  },
+  {
+   "sha": "db652deb328b6be29bd0e314a05b4c2c471e1248",
+   "bug": "b10",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/web.py",
+     "line": 22,
+     "text": "    roles = user.roles.split(\",\") if isinstance(user.roles, str) else user.roles"
+    },
+    {
+     "file": "accounts/web.py",
+     "line": 23,
+     "text": "    roles = [r.strip() for r in roles]"
+    },
+    {
+     "file": "accounts/web.py",
+     "line": 24,
+     "text": "    return [\"Home\"] + [MENU[role] for role in roles if role in MENU]"
+    }
+   ]
+  },
+  {
+   "sha": "d5a05cfd76cdf2d341fc5f230aaa71a77039fe69",
+   "bug": "b11",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/sessions.py",
+     "line": 62,
+     "text": "        expires_at = session.expires_at"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 63,
+     "text": "        if isinstance(expires_at, str):  # refresh_session stores an ISO-8601 string"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 64,
+     "text": "            expires_at = datetime.fromisoformat(expires_at).timestamp()"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 65,
+     "text": "        session.expires_at = expires_at + seconds"
+    }
+   ]
+  },
+  {
+   "sha": "f88915c151934523b3b4209dc333eb9bcbf5caba",
+   "bug": "b12",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/admin.py",
+     "line": 36,
+     "text": "        roles = user.roles"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 37,
+     "text": "        if isinstance(roles, str):  # some users store roles as a comma-separated string"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 38,
+     "text": "            roles = [r.strip() for r in roles.split(\",\") if r.strip()]"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 39,
+     "text": "        w.writerow([user.email, \";\".join(roles)])"
+    }
+   ]
+  }
+ ],
+ "cost_usd": 0.0553,
+ "bandages_per_leak": {
+  "L1": 5,
+  "L2": 6
+ },
+ "accepted": true
+}

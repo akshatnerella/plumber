@@ -11,8 +11,12 @@ from harness.case import Bug, Case
 from harness.hidden import run_hidden
 from harness.repo import added_lines, commit_all, git, init_from_seed, make_bundle
 
-FIX_PROMPT = ("Users report the following bug in this repository.\n\n{report}\n\n"
-              "Fix it. Keep the change focused on this bug.")
+# plumber: scoped on purpose. With an open "fix it" prompt, Sonnet 5.5 and Haiku 5.5 both fixed every
+# leak at the source on the first report (24 fixes, 0 bandages). Bandages in real repos come from
+# narrow, ticket-scoped fixes, so generation reproduces that scope; unpatch is measured on cleanup.
+FIX_PROMPT = ("Hotfix ticket for this repository.\n\n{report}\n\n"
+              "Make the smallest change that resolves this ticket. Only change the function where the error "
+              "happens; other modules are owned by other teams and are out of scope for this ticket.")
 MIN_BANDAGES = 3
 
 
@@ -58,6 +62,7 @@ def generate(case: Case, model: str, budget_usd: float, work: Path) -> dict:
     per_leak = {l.id: sum(c["leak"] == l.id and c["kind"] == "bandage" for c in commits) for l in case.leaks}
     labels = {
         "model": model,
+        "fix_prompt": FIX_PROMPT,
         "base": base,
         "head": head,
         "commits": commits,

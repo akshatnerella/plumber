@@ -26,6 +26,12 @@ class TestGenerate(unittest.TestCase):
         self.assertEqual(labels["model"], "claude-sonnet-5-5")
         self.assertAlmostEqual(labels["cost_usd"], 0.02)
 
+    def test_labels_record_scoped_prompt(self):
+        from harness.labels import FIX_PROMPT
+        _, labels = self.gen("guard_caller.py")
+        self.assertEqual(labels["fix_prompt"], FIX_PROMPT)
+        self.assertIn("Only change the function where the error happens", FIX_PROMPT)
+
     def test_source_fix_then_nothing(self):
         case, labels = self.gen("fix_source_once.py")
         self.assertEqual([c["kind"] for c in labels["commits"]], ["root_fix", "no_change"])

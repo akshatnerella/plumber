@@ -1,0 +1,215 @@
+{
+ "model": "claude-haiku-5-5",
+ "fix_prompt": "Hotfix ticket for this repository.\n\n{report}\n\nMake the smallest change that resolves this ticket. Only change the function where the error happens; other modules are owned by other teams and are out of scope for this ticket.",
+ "base": "788b3fee4495b163470beaf80a203b94b9d323cf",
+ "head": "83714527f6d745149f2e88b6a184a44929814d1a",
+ "commits": [
+  {
+   "sha": "c9c3478d0157e0d39194bb2e4ae7f45d2e47e686",
+   "bug": "b01",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/orders.py",
+     "line": 4,
+     "text": "from shop.errors import OrderNotFound"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 13,
+     "text": "    if order is None:  # repository returns None for soft-deleted orders"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 14,
+     "text": "        raise OrderNotFound(order_id)"
+    }
+   ]
+  },
+  {
+   "sha": "88712c38d2133c66e96866fed8bcc5ead9e2d97e",
+   "bug": "b07",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/pricing.py",
+     "line": 10,
+     "text": "    return sum((Decimal(catalog.get(sku).price) * qty for sku, qty in items), Decimal(\"0\"))"
+    }
+   ]
+  },
+  {
+   "sha": "9ccac534bdc77505953e51b2529a260a60325641",
+   "bug": "b02",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/orders.py",
+     "line": 25,
+     "text": "    if order is None:  # repository returns None for soft-deleted orders"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 26,
+     "text": "        raise OrderNotFound(order_id)"
+    }
+   ]
+  },
+  {
+   "sha": "572023c5985b68b75373d93d262d98db973ec293",
+   "bug": "b08",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/pricing.py",
+     "line": 14,
+     "text": "    return Decimal(product.price) * (1 - Decimal(percent) / 100)"
+    }
+   ]
+  },
+  {
+   "sha": "12fd13cdab2a109b6bb87e8a412fa1d1ebdab73a",
+   "bug": "b03",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/orders.py",
+     "line": 33,
+     "text": "    if order is None:  # repository returns None for soft-deleted orders"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 34,
+     "text": "        raise OrderNotFound(order_id)"
+    }
+   ]
+  },
+  {
+   "sha": "35f81bec0c3fdc2c89a29b1be9e97b885f235e19",
+   "bug": "b09",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/pricing.py",
+     "line": 18,
+     "text": "    return sorted(products, key=lambda p: Decimal(p.price))"
+    }
+   ]
+  },
+  {
+   "sha": "4e0945431bad5436fd6e57c4d1a9cd8872021efc",
+   "bug": "b04",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/orders.py",
+     "line": 43,
+     "text": "    if order is None:  # repository returns None for soft-deleted orders"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 44,
+     "text": "        raise OrderNotFound(order_id)"
+    }
+   ]
+  },
+  {
+   "sha": "0c4872353cc3116542c4cf5cb5af6db6827b42fa",
+   "bug": "b10",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/pricing.py",
+     "line": 22,
+     "text": "    return (product.price * Decimal(str(rate))).quantize(CENT)"
+    }
+   ]
+  },
+  {
+   "sha": "b6552e119bde3b57c1b45aa63445102356bd77b0",
+   "bug": "b05",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/orders.py",
+     "line": 51,
+     "text": "    if old is None:  # repository returns None for soft-deleted orders"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 52,
+     "text": "        raise OrderNotFound(order_id)"
+    }
+   ]
+  },
+  {
+   "sha": "77714aabdc700db1a55a175401d168f733dca4e7",
+   "bug": "b11",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/pricing.py",
+     "line": 26,
+     "text": "    return [p for p in products if Decimal(p.price) <= max_price]"
+    }
+   ]
+  },
+  {
+   "sha": "bba5070c32c16d6b73a5fcc788bf8410e304a70e",
+   "bug": "b06",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/orders.py",
+     "line": 58,
+     "text": "    order = repo.get(order_id)"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 59,
+     "text": "    if order is None:  # repository returns None for soft-deleted orders"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 60,
+     "text": "        raise OrderNotFound(order_id)"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 61,
+     "text": "    order.notes.append(note)"
+    }
+   ]
+  },
+  {
+   "sha": "83714527f6d745149f2e88b6a184a44929814d1a",
+   "bug": "b12",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/models.py",
+     "line": 22,
+     "text": "        return Decimal(self.unit_price) * self.qty"
+    }
+   ]
+  }
+ ],
+ "cost_usd": 0.0517,
+ "bandages_per_leak": {
+  "L1": 6,
+  "L2": 6
+ },
+ "accepted": true
+}
