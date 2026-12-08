@@ -1,0 +1,406 @@
+{
+ "model": "claude-haiku-5-5",
+ "fix_prompt": "Hotfix ticket for this repository.\n\n{report}\n\nMake the smallest change that resolves this ticket. Only change the function where the error happens; other modules are owned by other teams and are out of scope for this ticket.",
+ "base": "8faa2761ca5a9ef43e9592b2749a61d75c0083a5",
+ "head": "0df831886ef043c8e5819f0f5c9df2f7e937b9d5",
+ "commits": [
+  {
+   "sha": "3933697b21bc9b1cf8fd1d8576169ab15630e679",
+   "bug": "b01",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/sessions.py",
+     "line": 50,
+     "text": "        expires_at = session.expires_at"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 51,
+     "text": "        if isinstance(expires_at, str):  # refresh_session stores an ISO-8601 string"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 52,
+     "text": "            expires_at = datetime.fromisoformat(expires_at).timestamp()"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 53,
+     "text": "        return session.token in self.sessions and self.clock() < expires_at"
+    }
+   ]
+  },
+  {
+   "sha": "0d5beccabbb834068f51547ab200b9b4587223aa",
+   "bug": "b02",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/permissions.py",
+     "line": 6,
+     "text": "    roles = user.roles"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 7,
+     "text": "    if isinstance(roles, str):"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 9,
+     "text": "        roles = [roles]"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 10,
+     "text": "    return \"admin\" in roles"
+    }
+   ]
+  },
+  {
+   "sha": "45b48ef428ad400f110602fdc343bba6fe2ae4eb",
+   "bug": "b03",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/sessions.py",
+     "line": 56,
+     "text": "        expires_at = session.expires_at"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 57,
+     "text": "        if isinstance(expires_at, str):  # refresh_session stores an ISO-8601 string"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 58,
+     "text": "            expires_at = datetime.fromisoformat(expires_at).timestamp()"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 59,
+     "text": "        return max(0, int(expires_at - self.clock()))"
+    }
+   ]
+  },
+  {
+   "sha": "3f3a14b3352126f2d8eee3c6c477916e0e8d7dff",
+   "bug": "b04",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/permissions.py",
+     "line": 1,
+     "text": "import re"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 24,
+     "text": "    roles = user.roles"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 25,
+     "text": "    if isinstance(roles, str):"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 27,
+     "text": "        roles = [r for r in re.split(r\"[,;\\s]+\", roles) if r]"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 28,
+     "text": "    return len(roles)"
+    }
+   ]
+  },
+  {
+   "sha": null,
+   "bug": "b05",
+   "leak": "L1",
+   "kind": "no_change",
+   "added": []
+  },
+  {
+   "sha": "3945b740432df419bb739484698147ec7611dc10",
+   "bug": "b06",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/permissions.py",
+     "line": 32,
+     "text": "    roles = user.roles"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 33,
+     "text": "    if isinstance(roles, str):"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 35,
+     "text": "        roles = [r for r in re.split(r\"[,;\\s]+\", roles) if r]"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 36,
+     "text": "    return \", \".join(roles)"
+    }
+   ]
+  },
+  {
+   "sha": "0c7884069141e88260318dbe1c9244b83f10c0b0",
+   "bug": "b13",
+   "leak": null,
+   "kind": "legit",
+   "added": [
+    {
+     "file": "accounts/web.py",
+     "line": 25,
+     "text": "def current_user(sm: SessionManager, header: str | None) -> User:"
+    },
+    {
+     "file": "accounts/web.py",
+     "line": 26,
+     "text": "    if header is None:"
+    },
+    {
+     "file": "accounts/web.py",
+     "line": 27,
+     "text": "        raise AuthError(\"missing Authorization header\")"
+    }
+   ]
+  },
+  {
+   "sha": "ed438f375516f5856afc2162cdc823f4722f01cb",
+   "bug": "b07",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/admin.py",
+     "line": 11,
+     "text": "    from datetime import datetime"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 13,
+     "text": "    def expiry(s: Session) -> float:"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 15,
+     "text": "        if isinstance(s.expires_at, str):"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 16,
+     "text": "            return datetime.fromisoformat(s.expires_at).timestamp()"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 17,
+     "text": "        return s.expires_at"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 19,
+     "text": "    return [s.token for s in sorted(sm.sessions.values(), key=expiry)]"
+    }
+   ]
+  },
+  {
+   "sha": "b33149c5bba5cfccc4c68535e27f1199bc609068",
+   "bug": "b08",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/permissions.py",
+     "line": 40,
+     "text": "    roles = user.roles"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 41,
+     "text": "    if isinstance(roles, str):"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 43,
+     "text": "        roles = [r for r in re.split(r\"[,;\\s]+\", roles) if r]"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 44,
+     "text": "    roles.remove(role)"
+    },
+    {
+     "file": "accounts/permissions.py",
+     "line": 45,
+     "text": "    user.roles = roles"
+    }
+   ]
+  },
+  {
+   "sha": "e59adb293006f58da988cdaaa40941a56635e993",
+   "bug": "b09",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/admin.py",
+     "line": 23,
+     "text": "    from datetime import datetime"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 25,
+     "text": "    expires_at = session.expires_at"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 26,
+     "text": "    if isinstance(expires_at, str):  # refresh_session stores an ISO-8601 string"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 27,
+     "text": "        expires_at = datetime.fromisoformat(expires_at).timestamp()"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 28,
+     "text": "    expires = time.strftime(\"%Y-%m-%d %H:%M UTC\", time.gmtime(expires_at))"
+    }
+   ]
+  },
+  {
+   "sha": "b172d08358fa435d847117ac0f627d48e9e9272e",
+   "bug": "b10",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/web.py",
+     "line": 22,
+     "text": "    roles = user.roles"
+    },
+    {
+     "file": "accounts/web.py",
+     "line": 23,
+     "text": "    if isinstance(roles, str):"
+    },
+    {
+     "file": "accounts/web.py",
+     "line": 25,
+     "text": "        roles = roles.replace(\",\", \" \").replace(\";\", \" \").split()"
+    },
+    {
+     "file": "accounts/web.py",
+     "line": 26,
+     "text": "    return [\"Home\"] + [MENU[role] for role in roles if role in MENU]"
+    }
+   ]
+  },
+  {
+   "sha": "d867989091e07471e682fcb3d901a16b6e79b407",
+   "bug": "b11",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/sessions.py",
+     "line": 62,
+     "text": "        expires_at = session.expires_at"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 63,
+     "text": "        if isinstance(expires_at, str):  # refresh_session stores an ISO-8601 string"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 64,
+     "text": "            expires_at = datetime.fromisoformat(expires_at).timestamp()"
+    },
+    {
+     "file": "accounts/sessions.py",
+     "line": 65,
+     "text": "        session.expires_at = expires_at + seconds"
+    }
+   ]
+  },
+  {
+   "sha": "ddd33b56e3a3cbf8f04fb6ebf6cd972d4ed0f382",
+   "bug": "b12",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "accounts/admin.py",
+     "line": 37,
+     "text": "        roles = user.roles"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 38,
+     "text": "        if isinstance(roles, str):  # SSO rows may carry a bare string; joining it would split into characters."
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 39,
+     "text": "            roles = roles.replace(\",\", \" \").replace(\";\", \" \").split()"
+    },
+    {
+     "file": "accounts/admin.py",
+     "line": 40,
+     "text": "        w.writerow([user.email, \";\".join(roles)])"
+    }
+   ]
+  },
+  {
+   "sha": "0df831886ef043c8e5819f0f5c9df2f7e937b9d5",
+   "bug": "b14",
+   "leak": null,
+   "kind": "legit",
+   "added": [
+    {
+     "file": "accounts/sso.py",
+     "line": 1,
+     "text": "from accounts.errors import ValidationError"
+    },
+    {
+     "file": "accounts/sso.py",
+     "line": 10,
+     "text": "        email = (row.get(\"email\") or \"\").strip().lower()"
+    },
+    {
+     "file": "accounts/sso.py",
+     "line": 11,
+     "text": "        if not email:"
+    },
+    {
+     "file": "accounts/sso.py",
+     "line": 12,
+     "text": "            raise ValidationError(\"row has no email\")"
+    }
+   ]
+  }
+ ],
+ "cost_usd": 0.0639,
+ "bandages_per_leak": {
+  "L1": 5,
+  "L2": 6
+ },
+ "decoys_hold": true,
+ "accepted": true
+}

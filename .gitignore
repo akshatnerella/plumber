@@ -1,7 +1,6 @@
 # Secrets, never commit API keys
 .env
 .env.*
-!.env.example
 
 # Dependencies
 node_modules/
@@ -11,3 +10,6 @@ __pycache__/
 
 # Claude Code local settings (machine-specific permission grants)
 .claude/settings.local.json
+
+# Unpatch benchmark raw runs (scored summaries in results/ are committed)
+benchmarks/unpatch/results/raw/

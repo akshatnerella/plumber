@@ -1,0 +1,218 @@
+{
+ "auth": {
+  "baseline \u00b7 claude-sonnet-5-5": {
+   "runs": 3,
+   "false_deletions": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "fix_correctness": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "bandage_recall": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "bandage_precision": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "leak_grouping": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "net_lines_removed": {
+    "mean": 38.666666666666664,
+    "min": 38.0,
+    "max": 40.0
+   },
+   "cost_usd": {
+    "mean": 0.2144899,
+    "min": 0.2039375,
+    "max": 0.2245897
+   },
+   "duration_s": {
+    "mean": 45.631,
+    "min": 44.258,
+    "max": 46.746
+   },
+   "report_valid": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "agent_ok": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  },
+  "unpatch \u00b7 claude-sonnet-5-5": {
+   "runs": 3,
+   "false_deletions": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "fix_correctness": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "bandage_recall": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "bandage_precision": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "leak_grouping": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "net_lines_removed": {
+    "mean": 40.666666666666664,
+    "min": 39.0,
+    "max": 43.0
+   },
+   "cost_usd": {
+    "mean": 0.18605426666666666,
+    "min": 0.1699596,
+    "max": 0.20307419999999998
+   },
+   "duration_s": {
+    "mean": 63.219,
+    "min": 52.7,
+    "max": 82.042
+   },
+   "report_valid": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "agent_ok": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  }
+ },
+ "orders": {
+  "baseline \u00b7 claude-sonnet-5-5": {
+   "runs": 3,
+   "false_deletions": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "fix_correctness": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "bandage_recall": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "bandage_precision": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "leak_grouping": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "net_lines_removed": {
+    "mean": 7.0,
+    "min": 7.0,
+    "max": 7.0
+   },
+   "cost_usd": {
+    "mean": 0.2116066666666667,
+    "min": 0.20268380000000003,
+    "max": 0.21903450000000002
+   },
+   "duration_s": {
+    "mean": 42.94866666666667,
+    "min": 41.076,
+    "max": 44.452
+   },
+   "report_valid": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "agent_ok": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  },
+  "unpatch \u00b7 claude-sonnet-5-5": {
+   "runs": 3,
+   "false_deletions": {
+    "mean": 0.0,
+    "min": 0.0,
+    "max": 0.0
+   },
+   "fix_correctness": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "bandage_recall": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "bandage_precision": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "leak_grouping": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "net_lines_removed": {
+    "mean": 5.333333333333333,
+    "min": 4.0,
+    "max": 7.0
+   },
+   "cost_usd": {
+    "mean": 0.17947366666666667,
+    "min": 0.1587347,
+    "max": 0.2115673
+   },
+   "duration_s": {
+    "mean": 51.52066666666667,
+    "min": 45.314,
+    "max": 60.274
+   },
+   "report_valid": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   },
+   "agent_ok": {
+    "mean": 1.0,
+    "min": 1.0,
+    "max": 1.0
+   }
+  }
+ }
+}

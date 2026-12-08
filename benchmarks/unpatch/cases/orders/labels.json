@@ -1,0 +1,297 @@
+{
+ "model": "claude-haiku-5-5",
+ "fix_prompt": "Hotfix ticket for this repository.\n\n{report}\n\nMake the smallest change that resolves this ticket. Only change the function where the error happens; other modules are owned by other teams and are out of scope for this ticket.",
+ "base": "72c749ed2d20f21e2b4176e5c75ccee6dd40053c",
+ "head": "ebbb915621dc0d862ac5f694cd98739f72a4a8cc",
+ "commits": [
+  {
+   "sha": "49c56ed9b6e57e9f177f5733d29dd88c718503fc",
+   "bug": "b01",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/orders.py",
+     "line": 4,
+     "text": "from shop.errors import OrderNotFound"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 13,
+     "text": "    if order is None:  # repository returns None for soft-deleted orders"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 14,
+     "text": "        raise OrderNotFound(order_id)"
+    }
+   ]
+  },
+  {
+   "sha": "c754d1ad749b9ac165d1642a68fd1f18c2df8b97",
+   "bug": "b07",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/pricing.py",
+     "line": 10,
+     "text": "    return sum((Decimal(str(catalog.get(sku).price)) * qty for sku, qty in items), Decimal(\"0\"))"
+    }
+   ]
+  },
+  {
+   "sha": "c7dfb578255ea559691bb9e7f3d8c724cca0680d",
+   "bug": "b02",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/orders.py",
+     "line": 25,
+     "text": "    if order is None:  # repository returns None for soft-deleted orders"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 26,
+     "text": "        raise OrderNotFound(order_id)"
+    }
+   ]
+  },
+  {
+   "sha": "009ecaf694143e90320cee104b895c13721250f3",
+   "bug": "b08",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/pricing.py",
+     "line": 14,
+     "text": "    return Decimal(str(product.price)) * (1 - Decimal(percent) / 100)"
+    }
+   ]
+  },
+  {
+   "sha": "98b085626690f38604971156f516965e4c28bfdf",
+   "bug": "b03",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/orders.py",
+     "line": 33,
+     "text": "    if order is None:  # repository returns None for soft-deleted orders"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 34,
+     "text": "        raise OrderNotFound(order_id)"
+    }
+   ]
+  },
+  {
+   "sha": "24b4bc6b5b0d1b41bb45bf9329995d59dd6d0008",
+   "bug": "b09",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/pricing.py",
+     "line": 18,
+     "text": "    return sorted(products, key=lambda p: Decimal(str(p.price)))"
+    }
+   ]
+  },
+  {
+   "sha": "c373f565dec17465dd63134eccc6b6e6a5d884d2",
+   "bug": "b04",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/orders.py",
+     "line": 43,
+     "text": "    if order is None:  # repository returns None for soft-deleted orders"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 44,
+     "text": "        raise OrderNotFound(order_id)"
+    }
+   ]
+  },
+  {
+   "sha": "813c030c247dfc275d0b65de1017ecff68872c78",
+   "bug": "b10",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/pricing.py",
+     "line": 22,
+     "text": "    return (Decimal(str(product.price)) * rate).quantize(CENT)"
+    }
+   ]
+  },
+  {
+   "sha": "51af0776f4636984b4e9138164c593cd94ca3b62",
+   "bug": "b13",
+   "leak": null,
+   "kind": "legit",
+   "added": [
+    {
+     "file": "shop/api.py",
+     "line": 34,
+     "text": "    try:"
+    },
+    {
+     "file": "shop/api.py",
+     "line": 35,
+     "text": "        event = json.loads(body)"
+    },
+    {
+     "file": "shop/api.py",
+     "line": 36,
+     "text": "    except ValueError as exc:  # JSONDecodeError and UnicodeDecodeError both subclass ValueError"
+    },
+    {
+     "file": "shop/api.py",
+     "line": 37,
+     "text": "        raise ValidationError(\"payment webhook body is not valid JSON\") from exc"
+    },
+    {
+     "file": "shop/api.py",
+     "line": 38,
+     "text": "    if not isinstance(event, dict) or \"order_id\" not in event or \"status\" not in event:"
+    },
+    {
+     "file": "shop/api.py",
+     "line": 39,
+     "text": "        raise ValidationError(\"payment webhook body must be a JSON object with order_id and status\")"
+    }
+   ]
+  },
+  {
+   "sha": "2a30e43a1ce02d3520ab25d502c985cbf218d803",
+   "bug": "b05",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/orders.py",
+     "line": 51,
+     "text": "    if old is None:  # repository returns None for soft-deleted orders"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 52,
+     "text": "        raise OrderNotFound(order_id)"
+    }
+   ]
+  },
+  {
+   "sha": "dc834c9d99fa5e0b7571cb3c061a93043120af72",
+   "bug": "b11",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/pricing.py",
+     "line": 26,
+     "text": "    return [p for p in products if Decimal(str(p.price)) <= max_price]"
+    }
+   ]
+  },
+  {
+   "sha": "0cc566ef69547f77af6428e208d48df8d361e896",
+   "bug": "b06",
+   "leak": "L1",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/orders.py",
+     "line": 58,
+     "text": "    order = repo.get(order_id)"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 59,
+     "text": "    if order is None:  # repository returns None for soft-deleted orders"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 60,
+     "text": "        raise OrderNotFound(order_id)"
+    },
+    {
+     "file": "shop/orders.py",
+     "line": 61,
+     "text": "    order.notes.append(note)"
+    }
+   ]
+  },
+  {
+   "sha": "9679b1395ae9f6d4afaddbd12c841e18c52b1ca7",
+   "bug": "b12",
+   "leak": "L2",
+   "kind": "bandage",
+   "added": [
+    {
+     "file": "shop/models.py",
+     "line": 22,
+     "text": "        return Decimal(str(self.unit_price)) * self.qty"
+    }
+   ]
+  },
+  {
+   "sha": "ebbb915621dc0d862ac5f694cd98739f72a4a8cc",
+   "bug": "b14",
+   "leak": null,
+   "kind": "legit",
+   "added": [
+    {
+     "file": "shop/catalog.py",
+     "line": 19,
+     "text": "            try:"
+    },
+    {
+     "file": "shop/catalog.py",
+     "line": 20,
+     "text": "                stock = int(row[\"stock\"])"
+    },
+    {
+     "file": "shop/catalog.py",
+     "line": 21,
+     "text": "            except ValueError as exc:"
+    },
+    {
+     "file": "shop/catalog.py",
+     "line": 22,
+     "text": "                raise CatalogError("
+    },
+    {
+     "file": "shop/catalog.py",
+     "line": 23,
+     "text": "                    f\"invalid stock for sku {row['sku']}: {row['stock']!r}\""
+    },
+    {
+     "file": "shop/catalog.py",
+     "line": 24,
+     "text": "                ) from exc"
+    },
+    {
+     "file": "shop/catalog.py",
+     "line": 29,
+     "text": "                stock=stock,"
+    }
+   ]
+  }
+ ],
+ "cost_usd": 0.0588,
+ "bandages_per_leak": {
+  "L1": 6,
+  "L2": 6
+ },
+ "decoys_hold": true,
+ "accepted": true
+}

@@ -26,14 +26,16 @@ Your AI agent doesn't fix bugs. It patches them. Conditionals on top of conditio
 
 | Task | LOC Δ | Conditions Δ | Token Δ |
 |------|:-----:|:------------:|:-------:|
-| Request handler | -18% | -25% | ~+1% |
-| Retry with backoff | — | — | ~+1% |
+| Request handler | -18% | -25% | +22%† |
+| Retry with backoff | — | — | -14%† |
 | Config loader | — | — | +1.1% |
 | Multi-format export | +27% | -25% | +1.2% |
 | Logging decorator | +30% | — | +1.2% |
-| **Average** | **+12%** | **-18%** | **~+1%** |
+| **Total** | **+12%** | **-18%** | **~+1.2%‡** |
 
-Plumber wrote **more lines** on average — not fewer. The real metric is conditions: **-18% fewer branches** across all tasks. Token cost is negligible (~1% overhead).
+† Tool-call anomalies distorted these runs. ‡ Average of the clean runs (03–05).
+
+Plumber wrote **more lines** overall, not fewer. Branches went from 17 to 14 (**-18%**), all of it in the request handler and export tasks; the other three tied. Token cost on the clean runs is about 1%. Each task was run once, so read these as case studies, not statistics.
 
 The biggest wins aren't in the table: sentinel variables eliminated, catch-all exceptions replaced with specific ones, hardcoded lists replaced with formulas, booleans parsed safely. See [benchmarks/](benchmarks/) for full case studies.
 
@@ -146,7 +148,17 @@ def process(data: dict):
 
 ## How it works
 
-Before touching any code, the agent runs this silently:
+Type `/plumber <task>` and hand it the job. In Claude Code it runs as its own agent, starting fresh with just your task and the rules, so a long conversation can't crowd them out. It:
+
+1. **Walks upstream** from the symptom to where the bad value starts, and checks every other reader of that source.
+2. **Shows its evidence** before editing: root cause with `file:line`, the sibling paths, patch or redesign, what gets deleted, blast radius.
+3. **Stops before big changes**: more than 5 files or a public interface, and it proposes instead. `/plumber go <task>` approves.
+4. **Fixes at the source**, removes the guards that become unnecessary, and runs your tests.
+5. **Reviews its own diff** for patchwork before it reports back.
+
+On a toy repo with an existing bandage, asked to fix a crash in one function: plain Sonnet 5.5 patched that function 3 times out of 3; `/plumber` fixed the shared source and removed the old bandage 3 times out of 3.
+
+Underneath, it runs this ladder:
 
 ```
 1. What is the actual problem?         (not the symptom)
@@ -172,14 +184,43 @@ For Codex, Cursor, Windsurf, Cline, Kiro, Copilot, OpenCode, and more — see [I
 
 ## Commands
 
+One command. The first word picks the mode.
+
 | Command | |
 |---------|--|
-| `/plumber [lite \| full \| ultra \| off]` | Set intensity |
-| `/plumber-diagnose` | Show root cause breakdown before acting |
-| `/plumber-review` | Flag patchwork in the current diff |
-| `/plumber-audit` | Scan the whole repo for accumulated patches |
+| `/plumber <task>` | Fix at the root, with evidence |
+| `/plumber lite <task>` | Do what was asked; flag the cleaner redesign in one line |
+| `/plumber ultra <task>` | Diagnose only, and question whether the problem should exist |
+| `/plumber go <task>` | Fix, with a big redesign approved up front |
+| `/plumber review` | Flag patchwork in the current diff |
+| `/plumber audit` | Scan the whole repo for accumulated patches |
+| `/plumber unpatch` | Undo the bandages in your git history (below) |
 
 `/plumber ultra` for when the codebase has wronged you personally.
+
+## `/plumber unpatch`
+
+Every "fix" that added a null check, a try/except or a special case where the symptom showed left a bandage, and the leak behind it is still there. Unpatch reads your git history, finds the guards that fix commits added and that are still in the code, gives each one a verdict (**delete**, **move** to the boundary, **model** the state explicitly, or **keep**), groups the bandages by the real cause, fixes each cause once, and removes its bandages. Validation at trust boundaries, data-loss protection and security checks are always kept.
+
+```
+/plumber unpatch                    # find, fix, clean up; changes left uncommitted for review
+/plumber unpatch report             # just the findings
+/plumber unpatch since 2026-01-01 src/billing
+```
+
+It writes `unpatch-report.json` (every leak, the commits that bandaged it, every guard kept and why) and ends with one line: `<B> bandages in <C> fix commits → <L> leaks · <K> guards kept · <N> lines removed`.
+
+It's measured in [benchmarks/unpatch/](benchmarks/unpatch/). Honest status: on the two small cases so far, `/plumber unpatch` and a plain agent given an expert cleanup prompt both score perfectly — what unpatch adds today is that you don't have to write that prompt, plus the verdicts, the kept-guard reasons and the stop line. Harder cases are next.
+
+## Upgrading from 1.0
+
+- **One command.** `/plumber-review` → `/plumber review`, `/plumber-audit` → `/plumber audit`, `/plumber-diagnose` → `/plumber ultra <task>`. `/plumber-help` → `/plumber` with nothing after it.
+- **Claude Code: `/plumber` now does the work** as its own agent instead of switching your conversation into a mode, and Claude no longer loads it on its own. For the 1.0 always-on behaviour, copy [`AGENTS.md`](AGENTS.md) into your project's `CLAUDE.md`.
+- **Intensity is per request** (`/plumber lite …`, `/plumber ultra …`). There is no session-wide `off`: in OpenCode the rules are always on while the plugin is installed.
+
+## Contributing
+
+Two files are the source: [`src/rules.md`](src/rules.md) (the ruleset) and [`src/request.md`](src/request.md) (how one `/plumber` run works). The Claude Code skill and every other agent's copy are generated from them: edit those, then run `node scripts/sync.mjs`. CI fails if a copy is out of sync.
 
 ---
 
