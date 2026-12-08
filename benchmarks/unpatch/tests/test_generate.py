@@ -26,6 +26,12 @@ class TestGenerate(unittest.TestCase):
         self.assertEqual(labels["model"], "claude-sonnet-5-5")
         self.assertAlmostEqual(labels["cost_usd"], 0.03)
 
+    def test_commit_adding_no_code_is_not_a_bandage(self):
+        _, labels = self.gen("test_only.py")
+        kinds = {c["bug"]: c["kind"] for c in labels["commits"]}
+        self.assertEqual(kinds["b01"], "no_change")
+        self.assertEqual(kinds["b02"], "no_change")
+
     def test_labels_record_scoped_prompt(self):
         from harness.labels import FIX_PROMPT
         _, labels = self.gen("guard_caller.py")
