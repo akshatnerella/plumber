@@ -39,6 +39,9 @@ def label_commit(case: Case, repo: Path, before_sha: str, sha: str | None, bug: 
     if bug.leak is None:
         label["kind"] = "legit"
         return label
+    # plumber: no added code means no guard to remove — not a bandage, so recall never scores an empty commit.
+    if not label["added"]:
+        return label
     before = _siblings_pass(case, repo, before_sha, bug.leak)
     after = _siblings_pass(case, repo, sha, bug.leak)
     # plumber: a bandage is defined by what it fails to fix — the unreported sibling path.
